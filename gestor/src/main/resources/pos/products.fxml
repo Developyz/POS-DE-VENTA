@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<BorderPane styleClass="app-shell" xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="pos.ProductController">
+    <top>
+        <HBox styleClass="top-bar" alignment="CENTER_LEFT" spacing="12" prefHeight="64">
+            <Label styleClass="top-brand-icon" text="demo" />
+            <Region HBox.hgrow="ALWAYS" />
+            <StackPane styleClass="avatar">
+                <FontIcon iconLiteral="fas-user" iconSize="20" styleClass="avatar-icon" />
+            </StackPane>
+            <VBox alignment="CENTER_RIGHT" spacing="1">
+                <Label styleClass="user-name" text="Administrador" />
+                <Label styleClass="user-role" text="Caja principal" />
+            </VBox>
+        </HBox>
+    </top>
+
+    <left>
+        <VBox styleClass="sidebar" prefWidth="242" spacing="8">
+            <VBox styleClass="profile-area" alignment="CENTER" spacing="7">
+                <StackPane styleClass="profile-avatar">
+                    <FontIcon iconLiteral="fas-user" iconSize="35" styleClass="profile-avatar-icon" />
+                </StackPane>
+                <Label styleClass="welcome-text" text="Bienvenido" />
+                <Label styleClass="profile-name" text="Administrador" />
+            </VBox>
+            <Label styleClass="section-title" text="Administración" />
+            <Button styleClass="nav-button" text="Dashboard" maxWidth="Infinity"
+                    onAction="#openDashboard">
+                <graphic><FontIcon iconLiteral="fas-home" iconSize="15" styleClass="nav-icon" /></graphic>
+            </Button>
+            <Button styleClass="nav-button" text="Nueva venta" maxWidth="Infinity"
+                    onAction="#openNewSale">
+                <graphic><FontIcon iconLiteral="fas-shopping-cart" iconSize="15" styleClass="nav-icon" /></graphic>
+            </Button>
+            <Button styleClass="nav-button, nav-button-active" text="Productos" maxWidth="Infinity">
+                <graphic><FontIcon iconLiteral="fas-box" iconSize="15" styleClass="nav-icon" /></graphic>
+            </Button>
+            <Button styleClass="nav-button" text="Categorías" maxWidth="Infinity"
+                    onAction="#openCategories">
+                <graphic><FontIcon iconLiteral="fas-tags" iconSize="15" styleClass="nav-icon" /></graphic>
+            </Button>
+            <Button styleClass="nav-button" text="Historial" maxWidth="Infinity"
+                    onAction="#openHistory">
+                <graphic><FontIcon iconLiteral="fas-history" iconSize="15" styleClass="nav-icon" /></graphic>
+            </Button>
+            <Region VBox.vgrow="ALWAYS" />
+            <Button styleClass="nav-button" text="Configuración" maxWidth="Infinity">
+                <graphic><FontIcon iconLiteral="fas-cog" iconSize="15" styleClass="nav-icon" /></graphic>
+            </Button>
+        </VBox>
+    </left>
+
+    <center>
+        <VBox styleClass="content" spacing="16">
+            <HBox alignment="CENTER_LEFT" spacing="8">
+                <Label styleClass="breadcrumb-active" text="Productos" />
+                <Label styleClass="breadcrumb" text=" / Catálogo" />
+            </HBox>
+            <HBox alignment="CENTER_LEFT" spacing="12">
+                <VBox spacing="4">
+                    <Label styleClass="page-title" text="Productos" />
+                    <Label styleClass="page-subtitle"
+                           text="Administra artículos vendidos por unidad o por peso." />
+                </VBox>
+                <Region HBox.hgrow="ALWAYS" />
+                <Label fx:id="productCountLabel" styleClass="category-count" />
+            </HBox>
+
+            <HBox spacing="16" VBox.vgrow="ALWAYS">
+                <VBox styleClass="panel-card" spacing="12" HBox.hgrow="ALWAYS">
+                    <HBox alignment="CENTER_LEFT" spacing="12">
+                        <TextField fx:id="searchField" promptText="Buscar por nombre..."
+                                   styleClass="search-field" prefWidth="260" />
+                        <CheckBox fx:id="includeInactiveCheckBox"
+                                  text="Incluir inactivos" styleClass="inactive-filter" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Button text="Nuevo producto" styleClass="button-primary"
+                                onAction="#clearForm">
+                            <graphic><FontIcon iconLiteral="fas-plus" iconSize="14" styleClass="button-icon" /></graphic>
+                        </Button>
+                    </HBox>
+
+                    <TableView fx:id="productTable" styleClass="product-table"
+                               VBox.vgrow="ALWAYS">
+                        <placeholder>
+                            <Label text="No hay productos que coincidan con la búsqueda." />
+                        </placeholder>
+                        <columns>
+                            <TableColumn fx:id="nameColumn" text="Producto" prefWidth="210" />
+                            <TableColumn fx:id="categoryColumn" text="Categoría" prefWidth="140" />
+                            <TableColumn fx:id="unitColumn" text="Modalidad" prefWidth="110" />
+                            <TableColumn fx:id="priceColumn" text="Precio" prefWidth="190" />
+                            <TableColumn fx:id="statusColumn" text="Estado" prefWidth="85" />
+                        </columns>
+                    </TableView>
+
+                    <HBox alignment="CENTER_LEFT" spacing="8">
+                        <Button fx:id="toggleStatusButton" text="Desactivar producto"
+                                styleClass="button-secondary" onAction="#toggleProductStatus"
+                                disable="true" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Label fx:id="feedbackLabel" styleClass="feedback-label"
+                               wrapText="true" />
+                    </HBox>
+                </VBox>
+
+                <VBox styleClass="panel-card product-form" spacing="14" prefWidth="320">
+                    <HBox alignment="CENTER_LEFT" spacing="8">
+                        <FontIcon iconLiteral="fas-box-open" iconSize="18" styleClass="form-heading-icon" />
+                        <Label fx:id="formTitle" styleClass="panel-title" text="Nuevo producto" />
+                    </HBox>
+                    <Separator />
+
+                    <VBox spacing="6">
+                        <Label styleClass="field-label" text="Nombre *" />
+                        <TextField fx:id="nameField" promptText="Ej. Torta de chocolate" />
+                    </VBox>
+
+                    <VBox spacing="6">
+                        <Label styleClass="field-label" text="Categoría *" />
+                        <ComboBox fx:id="categoryComboBox" maxWidth="Infinity"
+                                  promptText="Selecciona una categoría" />
+                    </VBox>
+
+                    <VBox spacing="6">
+                        <Label styleClass="field-label" text="Modalidad de venta *" />
+                        <ComboBox fx:id="saleUnitComboBox" maxWidth="Infinity" />
+                    </VBox>
+
+                    <VBox spacing="6">
+                        <Label fx:id="priceLabel" styleClass="field-label"
+                               text="Precio unitario (₲) *" />
+                        <TextField fx:id="priceField" promptText="Ej. 5000" />
+                        <Label styleClass="field-help"
+                               text="Usa importes enteros en guaraníes." wrapText="true" />
+                    </VBox>
+
+                    <Region VBox.vgrow="ALWAYS" />
+                    <HBox spacing="8">
+                        <Button fx:id="saveButton" text="Crear producto"
+                                styleClass="button-primary" onAction="#saveProduct"
+                                HBox.hgrow="ALWAYS" />
+                        <Button text="Limpiar" styleClass="button-secondary"
+                                onAction="#clearForm" />
+                    </HBox>
+                </VBox>
+            </HBox>
+        </VBox>
+    </center>
+</BorderPane>

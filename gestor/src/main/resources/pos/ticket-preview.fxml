@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<BorderPane styleClass="app-shell" xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="pos.TicketPreviewController">
+    <top>
+        <HBox styleClass="top-bar" alignment="CENTER_LEFT" spacing="12" prefHeight="64">
+            <Label styleClass="top-brand-icon" text="demo" />
+            <Label styleClass="ticket-top-title" text="Vista previa del ticket" />
+            <Region HBox.hgrow="ALWAYS" />
+            <Button text="Volver al historial" styleClass="nav-button"
+                    onAction="#closePreview">
+                <graphic><FontIcon iconLiteral="fas-arrow-left" iconSize="14" styleClass="nav-icon" /></graphic>
+            </Button>
+        </HBox>
+    </top>
+
+    <center>
+        <VBox styleClass="content ticket-preview-content" spacing="12">
+            <VBox spacing="4">
+                <Label styleClass="page-title" text="Ticket interno" />
+                <Label styleClass="page-subtitle"
+                       text="Revisa el contenido antes de enviarlo a la impresora." />
+            </VBox>
+            <ScrollPane styleClass="ticket-preview-scroll" fitToWidth="true"
+                        VBox.vgrow="ALWAYS">
+                <content>
+                    <VBox alignment="TOP_CENTER" styleClass="ticket-preview-stage">
+                        <VBox fx:id="ticketPaper" styleClass="ticket-paper"
+                              alignment="TOP_CENTER" spacing="7">
+                            <Label fx:id="storeNameLabel" styleClass="ticket-store-name"
+                                   text="Tienda" wrapText="true" />
+                            <Label fx:id="storeAddressLabel" styleClass="ticket-store-detail"
+                                   text="" wrapText="true" />
+                            <Label fx:id="storePhoneLabel" styleClass="ticket-store-detail"
+                                   text="" />
+                            <Separator styleClass="ticket-separator" />
+                            <Label styleClass="ticket-heading" text="TICKET DE VENTA" />
+                            <HBox alignment="CENTER_LEFT" spacing="4">
+                                <Label styleClass="ticket-detail-text" text="N.º" />
+                                <Label fx:id="ticketNumberLabel" styleClass="ticket-detail-text"
+                                       text="—" HBox.hgrow="ALWAYS" />
+                            </HBox>
+                            <HBox alignment="CENTER_LEFT" spacing="4">
+                                <Label styleClass="ticket-detail-text" text="Fecha" />
+                                <Label fx:id="ticketDateLabel" styleClass="ticket-detail-text"
+                                       text="—" HBox.hgrow="ALWAYS" />
+                            </HBox>
+                            <Separator styleClass="ticket-separator" />
+                            <VBox fx:id="ticketLinesContainer" spacing="7" />
+                            <Separator styleClass="ticket-separator" />
+                            <HBox alignment="CENTER_LEFT" spacing="5">
+                                <Label styleClass="ticket-total-label" text="TOTAL" />
+                                <Region HBox.hgrow="ALWAYS" />
+                                <Label fx:id="ticketTotalLabel" styleClass="ticket-total-value"
+                                       text="0 ₲" />
+                            </HBox>
+                            <Separator styleClass="ticket-separator" />
+                            <Label styleClass="ticket-heading" text="MEDIOS DE PAGO" />
+                            <VBox fx:id="ticketPaymentsContainer" spacing="3" />
+                            <Separator styleClass="ticket-separator" />
+                            <Label fx:id="ticketFooterLabel" styleClass="ticket-footer"
+                                   text="" wrapText="true" />
+                        </VBox>
+                    </VBox>
+                </content>
+            </ScrollPane>
+            <HBox alignment="CENTER" spacing="12">
+                <Button fx:id="printButton" text="Imprimir ticket"
+                        styleClass="button-primary ticket-print-button"
+                        onAction="#printTicket" disable="true">
+                    <graphic><FontIcon iconLiteral="fas-print" iconSize="15" styleClass="button-icon" /></graphic>
+                </Button>
+                <Label fx:id="feedbackLabel" styleClass="feedback-label"
+                       wrapText="true" />
+            </HBox>
+        </VBox>
+    </center>
+</BorderPane>

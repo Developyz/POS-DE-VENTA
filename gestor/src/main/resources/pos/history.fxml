@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<BorderPane styleClass="app-shell" xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="pos.SaleHistoryController">
+    <top>
+        <HBox styleClass="top-bar" alignment="CENTER_LEFT" spacing="12" prefHeight="64">
+            <Label styleClass="top-brand-icon" text="demo" />
+            <Region HBox.hgrow="ALWAYS" />
+            <VBox alignment="CENTER_RIGHT" spacing="1">
+                <Label styleClass="user-name" text="Administrador" />
+                <Label styleClass="user-role" text="Caja principal" />
+            </VBox>
+        </HBox>
+    </top>
+
+    <left>
+        <VBox styleClass="sidebar" prefWidth="242" spacing="8">
+            <VBox styleClass="profile-area" alignment="CENTER" spacing="7">
+                <Label styleClass="welcome-text" text="Administración" />
+                <Label styleClass="profile-name" text="POS demo" />
+            </VBox>
+            <Label styleClass="section-title" text="Módulos" />
+            <Button styleClass="nav-button" text="Dashboard" maxWidth="Infinity"
+                    onAction="#openDashboard">
+                <graphic><FontIcon iconLiteral="fas-home" iconSize="15" styleClass="nav-icon" /></graphic>
+            </Button>
+            <Button styleClass="nav-button" text="Nueva venta" maxWidth="Infinity"
+                    onAction="#openNewSale">
+                <graphic><FontIcon iconLiteral="fas-shopping-cart" iconSize="15" styleClass="nav-icon" /></graphic>
+            </Button>
+            <Button styleClass="nav-button" text="Productos" maxWidth="Infinity"
+                    onAction="#openProducts">
+                <graphic><FontIcon iconLiteral="fas-box" iconSize="15" styleClass="nav-icon" /></graphic>
+            </Button>
+            <Button styleClass="nav-button" text="Categorías" maxWidth="Infinity"
+                    onAction="#openCategories">
+                <graphic><FontIcon iconLiteral="fas-tags" iconSize="15" styleClass="nav-icon" /></graphic>
+            </Button>
+            <Button styleClass="nav-button, nav-button-active" text="Historial" maxWidth="Infinity">
+                <graphic><FontIcon iconLiteral="fas-history" iconSize="15" styleClass="nav-icon" /></graphic>
+            </Button>
+            <Region VBox.vgrow="ALWAYS" />
+            <Button styleClass="nav-button" text="Configuración" maxWidth="Infinity">
+                <graphic><FontIcon iconLiteral="fas-cog" iconSize="15" styleClass="nav-icon" /></graphic>
+            </Button>
+        </VBox>
+    </left>
+
+    <center>
+        <VBox styleClass="content history-content" spacing="14">
+            <HBox alignment="CENTER_LEFT" spacing="8">
+                <Label styleClass="breadcrumb-active" text="Historial" />
+                <Label styleClass="breadcrumb" text=" / Ventas y devoluciones" />
+            </HBox>
+
+            <HBox alignment="CENTER_LEFT" spacing="12">
+                <VBox spacing="4">
+                    <Label styleClass="page-title" text="Historial de ventas" />
+                    <Label styleClass="page-subtitle"
+                           text="Consulta tickets, pagos y registra devoluciones parciales." />
+                </VBox>
+                <Region HBox.hgrow="ALWAYS" />
+            </HBox>
+
+            <HBox styleClass="history-filters panel-card" alignment="CENTER_LEFT" spacing="9">
+                <TextField fx:id="ticketSearchField" promptText="N.º de ticket" prefWidth="145"
+                           onAction="#searchSales" />
+                <DatePicker fx:id="fromDatePicker" promptText="Desde" prefWidth="145" />
+                <DatePicker fx:id="toDatePicker" promptText="Hasta" prefWidth="145" />
+                <Button text="Buscar" styleClass="button-primary" onAction="#searchSales">
+                    <graphic><FontIcon iconLiteral="fas-search" iconSize="13" styleClass="button-icon" /></graphic>
+                </Button>
+                <Button text="Limpiar" styleClass="button-secondary" onAction="#clearSearch" />
+            </HBox>
+
+            <HBox spacing="14" VBox.vgrow="ALWAYS">
+                <VBox styleClass="panel-card history-list-panel" spacing="10" prefWidth="360">
+                    <HBox alignment="CENTER_LEFT" spacing="8">
+                        <FontIcon iconLiteral="fas-receipt" iconSize="16" styleClass="form-heading-icon" />
+                        <Label styleClass="panel-title" text="Ventas" />
+                    </HBox>
+                    <TableView fx:id="salesTable" styleClass="product-table history-sales-table"
+                               VBox.vgrow="ALWAYS">
+                        <placeholder>
+                            <Label text="No hay ventas para los filtros seleccionados." />
+                        </placeholder>
+                        <columns>
+                            <TableColumn fx:id="ticketColumn" text="Ticket" prefWidth="65" />
+                            <TableColumn fx:id="saleDateColumn" text="Fecha" prefWidth="95" />
+                            <TableColumn fx:id="saleTotalColumn" text="Total" prefWidth="85" />
+                            <TableColumn fx:id="saleNetColumn" text="Neto" prefWidth="85" />
+                        </columns>
+                    </TableView>
+                    <Label styleClass="field-help"
+                           text="El neto refleja el total original menos los reembolsos." wrapText="true" />
+                </VBox>
+
+                <ScrollPane styleClass="history-scroll" fitToWidth="true"
+                            HBox.hgrow="ALWAYS" VBox.vgrow="ALWAYS">
+                    <content>
+                        <VBox styleClass="panel-card history-detail-panel" spacing="10">
+                            <HBox alignment="CENTER_LEFT" spacing="8">
+                                <Label fx:id="selectedSaleLabel" styleClass="panel-title"
+                                       text="Selecciona una venta para consultar sus detalles."
+                                       wrapText="true" HBox.hgrow="ALWAYS" />
+                                <Button text="Vista previa / Reimprimir"
+                                        styleClass="button-secondary" onAction="#previewTicket">
+                                    <graphic><FontIcon iconLiteral="fas-print" iconSize="13" styleClass="form-heading-icon" /></graphic>
+                                </Button>
+                            </HBox>
+                            <HBox styleClass="history-totals" spacing="8">
+                                <VBox styleClass="history-total-card" spacing="4" HBox.hgrow="ALWAYS">
+                                    <Label styleClass="field-help" text="Total original" />
+                                    <Label fx:id="totalAmountLabel" styleClass="history-total-value"
+                                           text="0 ₲" />
+                                </VBox>
+                                <VBox styleClass="history-total-card" spacing="4" HBox.hgrow="ALWAYS">
+                                    <Label styleClass="field-help" text="Reembolsado" />
+                                    <Label fx:id="refundedAmountLabel" styleClass="history-total-value"
+                                           text="0 ₲" />
+                                </VBox>
+                                <VBox styleClass="history-total-card" spacing="4" HBox.hgrow="ALWAYS">
+                                    <Label styleClass="field-help" text="Neto" />
+                                    <Label fx:id="netAmountLabel" styleClass="history-total-value"
+                                           text="0 ₲" />
+                                </VBox>
+                            </HBox>
+
+                            <Label styleClass="field-label" text="Productos de la venta" />
+                            <TableView fx:id="saleLinesTable" styleClass="product-table history-lines-table"
+                                       prefHeight="150">
+                                <placeholder><Label text="Selecciona una venta." /></placeholder>
+                                <columns>
+                                    <TableColumn fx:id="lineProductColumn" text="Producto" prefWidth="150" />
+                                    <TableColumn fx:id="lineQuantityColumn" text="Vendido" prefWidth="75" />
+                                    <TableColumn fx:id="lineReturnedColumn" text="Devuelto" prefWidth="110" />
+                                    <TableColumn fx:id="linePriceColumn" text="Precio" prefWidth="105" />
+                                    <TableColumn fx:id="lineTotalColumn" text="Subtotal" prefWidth="95" />
+                                </columns>
+                            </TableView>
+
+                            <Label styleClass="field-label" text="Pagos originales" />
+                            <Label fx:id="paymentSummaryLabel" styleClass="payment-summary"
+                                   text="Sin pagos para mostrar." wrapText="true" />
+
+                            <Separator />
+                            <Label styleClass="field-label" text="Devoluciones registradas" />
+                            <TableView fx:id="refundsTable" styleClass="product-table history-refunds-table"
+                                       prefHeight="125">
+                                <placeholder><Label text="Esta venta aún no tiene devoluciones." /></placeholder>
+                                <columns>
+                                    <TableColumn fx:id="refundDateColumn" text="Fecha" prefWidth="125" />
+                                    <TableColumn fx:id="refundDetailsColumn" text="Productos devueltos" prefWidth="180" />
+                                    <TableColumn fx:id="refundReasonColumn" text="Motivo" prefWidth="115" />
+                                    <TableColumn fx:id="refundPaymentColumn" text="Medio" prefWidth="95" />
+                                    <TableColumn fx:id="refundAmountColumn" text="Importe" prefWidth="95" />
+                                </columns>
+                            </TableView>
+
+                            <Separator />
+                            <Label styleClass="panel-title" text="Registrar devolución" />
+                            <Label styleClass="field-help"
+                                   text="Selecciona un producto vendido, indica cantidad o gramos y agrégalo."
+                                   wrapText="true" />
+
+                            <HBox alignment="CENTER_LEFT" spacing="8">
+                                <VBox spacing="5" HBox.hgrow="ALWAYS">
+                                    <Label fx:id="refundQuantityLabel" styleClass="field-label"
+                                           text="Cantidad o peso pendiente" />
+                                    <TextField fx:id="refundQuantityField" promptText="Selecciona una línea"
+                                               disable="true" />
+                                </VBox>
+                                <Button fx:id="addRefundLineButton" text="Agregar"
+                                        styleClass="button-secondary" onAction="#addRefundLine"
+                                        disable="true">
+                                    <graphic><FontIcon iconLiteral="fas-plus" iconSize="13" styleClass="form-heading-icon" /></graphic>
+                                </Button>
+                            </HBox>
+
+                            <TableView fx:id="pendingRefundTable" styleClass="product-table pending-refund-table"
+                                       prefHeight="95">
+                                <placeholder><Label text="No hay productos agregados a la devolución." /></placeholder>
+                                <columns>
+                                    <TableColumn fx:id="pendingProductColumn" text="Producto" prefWidth="210" />
+                                    <TableColumn fx:id="pendingQuantityColumn" text="Cantidad / peso" prefWidth="125" />
+                                    <TableColumn fx:id="pendingAmountColumn" text="Importe" prefWidth="115" />
+                                </columns>
+                            </TableView>
+                            <HBox alignment="CENTER_LEFT" spacing="8">
+                                <Button fx:id="removeRefundLineButton" text="Quitar seleccionado"
+                                        styleClass="button-secondary" onAction="#removeRefundLine"
+                                        disable="true" />
+                                <Region HBox.hgrow="ALWAYS" />
+                                <Label styleClass="field-label" text="Reembolso estimado:" />
+                                <Label fx:id="refundTotalLabel" styleClass="history-total-value"
+                                       text="0 ₲" />
+                            </HBox>
+
+                            <HBox spacing="9">
+                                <VBox spacing="5" HBox.hgrow="ALWAYS">
+                                    <Label styleClass="field-label" text="Medio del reembolso *" />
+                                    <ComboBox fx:id="refundPaymentComboBox" maxWidth="Infinity" />
+                                </VBox>
+                                <VBox spacing="5" HBox.hgrow="ALWAYS">
+                                    <Label styleClass="field-label" text="Referencia (opcional)" />
+                                    <TextField fx:id="transferReferenceField"
+                                               promptText="N.º de transferencia" />
+                                </VBox>
+                            </HBox>
+                            <VBox spacing="5">
+                                <Label styleClass="field-label" text="Motivo *" />
+                                <TextField fx:id="refundReasonField"
+                                           promptText="Describe brevemente el motivo" />
+                            </VBox>
+                            <HBox alignment="CENTER_LEFT" spacing="10">
+                                <Button fx:id="saveRefundButton" text="Confirmar reembolso"
+                                        styleClass="button-primary" onAction="#saveRefund"
+                                        disable="true">
+                                    <graphic><FontIcon iconLiteral="fas-undo" iconSize="14" styleClass="button-icon" /></graphic>
+                                </Button>
+                                <Label fx:id="feedbackLabel" styleClass="feedback-label"
+                                       wrapText="true" HBox.hgrow="ALWAYS" />
+                            </HBox>
+                        </VBox>
+                    </content>
+                </ScrollPane>
+            </HBox>
+        </VBox>
+    </center>
+</BorderPane>

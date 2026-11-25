@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<BorderPane styleClass="app-shell" xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="pos.NewSaleController">
+    <top>
+        <HBox styleClass="top-bar" alignment="CENTER_LEFT" spacing="12" prefHeight="64">
+            <Label styleClass="top-brand-icon" text="demo" />
+            <Region HBox.hgrow="ALWAYS" />
+            <StackPane styleClass="avatar">
+                <FontIcon iconLiteral="fas-user" iconSize="20" styleClass="avatar-icon" />
+            </StackPane>
+            <VBox alignment="CENTER_RIGHT" spacing="1">
+                <Label styleClass="user-name" text="Administrador" />
+                <Label styleClass="user-role" text="Caja principal" />
+            </VBox>
+        </HBox>
+    </top>
+
+    <left>
+        <VBox styleClass="sidebar" prefWidth="242" spacing="8">
+            <VBox styleClass="profile-area" alignment="CENTER" spacing="7">
+                <StackPane styleClass="profile-avatar">
+                    <FontIcon iconLiteral="fas-user" iconSize="35" styleClass="profile-avatar-icon" />
+                </StackPane>
+                <Label styleClass="welcome-text" text="Bienvenido" />
+                <Label styleClass="profile-name" text="Administrador" />
+            </VBox>
+            <Label styleClass="section-title" text="Administración" />
+            <Button styleClass="nav-button" text="Dashboard" maxWidth="Infinity"
+                    onAction="#openDashboard">
+                <graphic><FontIcon iconLiteral="fas-home" iconSize="15" styleClass="nav-icon" /></graphic>
+            </Button>
+            <Button styleClass="nav-button, nav-button-active" text="Nueva venta" maxWidth="Infinity">
+                <graphic><FontIcon iconLiteral="fas-shopping-cart" iconSize="15" styleClass="nav-icon" /></graphic>
+            </Button>
+            <Button styleClass="nav-button" text="Productos" maxWidth="Infinity"
+                    onAction="#openProducts">
+                <graphic><FontIcon iconLiteral="fas-box" iconSize="15" styleClass="nav-icon" /></graphic>
+            </Button>
+            <Button styleClass="nav-button" text="Categorías" maxWidth="Infinity"
+                    onAction="#openCategories">
+                <graphic><FontIcon iconLiteral="fas-tags" iconSize="15" styleClass="nav-icon" /></graphic>
+            </Button>
+            <Button styleClass="nav-button" text="Historial" maxWidth="Infinity"
+                    onAction="#openHistory">
+                <graphic><FontIcon iconLiteral="fas-history" iconSize="15" styleClass="nav-icon" /></graphic>
+            </Button>
+            <Region VBox.vgrow="ALWAYS" />
+            <Button styleClass="nav-button" text="Configuración" maxWidth="Infinity">
+                <graphic><FontIcon iconLiteral="fas-cog" iconSize="15" styleClass="nav-icon" /></graphic>
+            </Button>
+        </VBox>
+    </left>
+
+    <center>
+        <VBox styleClass="content sale-content" spacing="14">
+            <HBox alignment="CENTER_LEFT" spacing="8">
+                <Label styleClass="breadcrumb-active" text="Nueva venta" />
+                <Label styleClass="breadcrumb" text=" / Punto de venta" />
+            </HBox>
+            <HBox alignment="CENTER_LEFT" spacing="12">
+                <VBox spacing="4">
+                    <Label styleClass="page-title" text="Nueva venta" />
+                    <Label styleClass="page-subtitle"
+                           text="Busca productos, completa el carrito y registra el cobro." />
+                </VBox>
+                <Region HBox.hgrow="ALWAYS" />
+                <Label fx:id="saleDateLabel" styleClass="sale-date-label" />
+            </HBox>
+
+            <HBox spacing="14" VBox.vgrow="ALWAYS">
+                <VBox styleClass="panel-card sale-products-panel" spacing="10"
+                      HBox.hgrow="ALWAYS">
+                    <HBox alignment="CENTER_LEFT" spacing="8">
+                        <FontIcon iconLiteral="fas-search" iconSize="15" styleClass="form-heading-icon" />
+                        <Label styleClass="panel-title" text="Buscar productos" />
+                    </HBox>
+                    <TextField fx:id="productSearchField" promptText="Escribe el nombre del producto..."
+                               styleClass="search-field" />
+                    <TableView fx:id="availableProductsTable" styleClass="product-table"
+                               VBox.vgrow="ALWAYS">
+                        <placeholder>
+                            <Label text="No se encontraron productos activos." />
+                        </placeholder>
+                        <columns>
+                            <TableColumn fx:id="availableNameColumn" text="Producto" prefWidth="180" />
+                            <TableColumn fx:id="availableCategoryColumn" text="Categoría" prefWidth="120" />
+                            <TableColumn fx:id="availablePriceColumn" text="Precio" prefWidth="150" />
+                        </columns>
+                    </TableView>
+                    <HBox styleClass="entry-row" alignment="CENTER_LEFT" spacing="8">
+                        <VBox spacing="4" HBox.hgrow="ALWAYS">
+                            <Label fx:id="entryAmountLabel" styleClass="field-label"
+                                   text="Cantidad *" />
+                            <TextField fx:id="entryAmountField" promptText="Ej. 1" />
+                        </VBox>
+                        <Button text="Agregar" styleClass="button-primary"
+                                onAction="#addSelectedProduct">
+                            <graphic><FontIcon iconLiteral="fas-plus" iconSize="13" styleClass="button-icon" /></graphic>
+                        </Button>
+                    </HBox>
+                </VBox>
+
+                <VBox styleClass="panel-card sale-cart-panel" spacing="10" prefWidth="400">
+                    <HBox alignment="CENTER_LEFT" spacing="8">
+                        <FontIcon iconLiteral="fas-shopping-basket" iconSize="17" styleClass="form-heading-icon" />
+                        <Label styleClass="panel-title" text="Carrito" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Label fx:id="cartCountLabel" styleClass="category-count" text="0 artículos" />
+                        <Button text="Vaciar" styleClass="button-secondary"
+                                onAction="#clearCart" />
+                    </HBox>
+                    <TableView fx:id="cartTable" styleClass="product-table cart-table"
+                               VBox.vgrow="ALWAYS">
+                        <placeholder>
+                            <Label text="Agrega productos para comenzar la venta." />
+                        </placeholder>
+                        <columns>
+                            <TableColumn fx:id="cartNameColumn" text="Producto" prefWidth="126" />
+                            <TableColumn fx:id="cartQuantityColumn" text="Cant./peso" prefWidth="82" />
+                            <TableColumn fx:id="cartUnitPriceColumn" text="Precio" prefWidth="82" />
+                            <TableColumn fx:id="cartSubtotalColumn" text="Subtotal" prefWidth="88" />
+                        </columns>
+                    </TableView>
+                    <HBox styleClass="cart-edit-row" alignment="CENTER_LEFT" spacing="7">
+                        <TextField fx:id="cartEditAmountField" promptText="Cantidad / gramos"
+                                   prefWidth="130" />
+                        <Button text="Actualizar" styleClass="button-secondary"
+                                onAction="#updateSelectedLine" />
+                        <Button text="Quitar" styleClass="button-danger-outline"
+                                onAction="#removeSelectedLine" />
+                    </HBox>
+
+                    <HBox styleClass="sale-total-row" alignment="CENTER_LEFT">
+                        <Label text="TOTAL" styleClass="sale-total-caption" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Label fx:id="totalLabel" text="0 ₲" styleClass="sale-total-value" />
+                    </HBox>
+
+                    <Separator />
+                    <HBox alignment="CENTER_LEFT" spacing="8">
+                        <FontIcon iconLiteral="fas-credit-card" iconSize="15" styleClass="form-heading-icon" />
+                        <Label styleClass="panel-title" text="Cobro" />
+                    </HBox>
+
+                    <HBox spacing="8">
+                        <VBox spacing="4" HBox.hgrow="ALWAYS">
+                            <Label styleClass="field-label" text="Medio de pago" />
+                            <ComboBox fx:id="primaryPaymentMethod" maxWidth="Infinity" />
+                        </VBox>
+                        <VBox fx:id="primaryCashBox" spacing="4" HBox.hgrow="ALWAYS">
+                            <Label styleClass="field-label" text="Efectivo recibido (₲)" />
+                            <TextField fx:id="primaryTenderedField" promptText="Importe recibido" />
+                        </VBox>
+                    </HBox>
+                    <Label fx:id="primaryPaymentSummary" styleClass="payment-summary"
+                           wrapText="true" />
+                    <CheckBox fx:id="splitPaymentCheckBox"
+                              text="Dividir entre dos medios de pago"
+                              styleClass="inactive-filter" />
+                    <VBox fx:id="secondaryPaymentBox" spacing="8" visible="false" managed="false">
+                        <HBox spacing="8">
+                            <VBox spacing="4" HBox.hgrow="ALWAYS">
+                                <Label styleClass="field-label" text="Segundo medio" />
+                                <ComboBox fx:id="secondaryPaymentMethod" maxWidth="Infinity" />
+                            </VBox>
+                            <VBox spacing="4" HBox.hgrow="ALWAYS">
+                                <Label styleClass="field-label" text="Importe aplicado (₲)" />
+                                <TextField fx:id="secondaryAmountField" promptText="Ej. 10000" />
+                            </VBox>
+                        </HBox>
+                        <VBox fx:id="secondaryCashBox" spacing="4" visible="false" managed="false">
+                            <Label styleClass="field-label" text="Efectivo recibido (₲)" />
+                            <TextField fx:id="secondaryTenderedField" promptText="Importe recibido" />
+                        </VBox>
+                        <Label fx:id="secondaryPaymentSummary" styleClass="payment-summary"
+                               wrapText="true" />
+                    </VBox>
+
+                    <Label fx:id="feedbackLabel" styleClass="feedback-label" wrapText="true" />
+                    <Button fx:id="completeSaleButton" text="Confirmar y guardar venta"
+                            styleClass="button-primary, complete-sale-button"
+                            onAction="#completeSale" maxWidth="Infinity">
+                        <graphic><FontIcon iconLiteral="fas-check" iconSize="15" styleClass="button-icon" /></graphic>
+                    </Button>
+                </VBox>
+            </HBox>
+        </VBox>
+    </center>
+</BorderPane>

@@ -1,0 +1,30 @@
+# Maven output and packaged artifacts
+**/target/
+*.msi
+*.exe
+
+# Local database files
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Logs and local secrets
+*.log
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.p12
+*.pfx
+
+# Local IDE and operating-system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Generated modernization-agent workspace files
+/.github/modernize/

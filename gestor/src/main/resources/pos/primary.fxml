@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<BorderPane styleClass="app-shell" xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="pos.PrimaryController">
+    <top>
+        <HBox styleClass="top-bar" alignment="CENTER_LEFT" spacing="12" prefHeight="64">
+            <Label styleClass="top-brand-icon" text="demo" />
+            <Region HBox.hgrow="ALWAYS" />
+            <StackPane styleClass="notification-button">
+                <FontIcon iconLiteral="fas-bell" iconSize="18" styleClass="top-icon" />
+                <Label styleClass="notification-badge" text="3" StackPane.alignment="TOP_RIGHT" />
+            </StackPane>
+            <StackPane styleClass="avatar">
+                <FontIcon iconLiteral="fas-user" iconSize="20" styleClass="avatar-icon" />
+            </StackPane>
+            <VBox alignment="CENTER_RIGHT" spacing="1">
+                <Label styleClass="user-name" text="Administrador" />
+                <Label styleClass="user-role" text="Caja principal" />
+            </VBox>
+        </HBox>
+    </top>
+
+    <left>
+        <VBox styleClass="sidebar" prefWidth="242" spacing="8">
+            <VBox styleClass="profile-area" alignment="CENTER" spacing="7">
+                <StackPane styleClass="profile-avatar">
+                    <FontIcon iconLiteral="fas-user" iconSize="35" styleClass="profile-avatar-icon" />
+                </StackPane>
+                <Label styleClass="welcome-text" text="Bienvenido" />
+                <Label styleClass="profile-name" text="Administrador" />
+            </VBox>
+
+            <Label styleClass="section-title" text="Administración" />
+
+            <Button styleClass="nav-button, nav-button-active" text="Dashboard" maxWidth="Infinity">
+                <graphic><FontIcon iconLiteral="fas-home" iconSize="15" styleClass="nav-icon" /></graphic>
+            </Button>
+            <Button styleClass="nav-button" text="Nueva venta" maxWidth="Infinity"
+                    onAction="#openNewSale">
+                <graphic><FontIcon iconLiteral="fas-shopping-cart" iconSize="15" styleClass="nav-icon" /></graphic>
+            </Button>
+            <Button styleClass="nav-button" text="Productos" maxWidth="Infinity"
+                    onAction="#openProducts">
+                <graphic><FontIcon iconLiteral="fas-box" iconSize="15" styleClass="nav-icon" /></graphic>
+            </Button>
+            <Button styleClass="nav-button" text="Categorías" maxWidth="Infinity"
+                    onAction="#openCategories">
+                <graphic><FontIcon iconLiteral="fas-tags" iconSize="15" styleClass="nav-icon" /></graphic>
+            </Button>
+            <Button styleClass="nav-button" text="Historial" maxWidth="Infinity"
+                    onAction="#openHistory">
+                <graphic><FontIcon iconLiteral="fas-history" iconSize="15" styleClass="nav-icon" /></graphic>
+            </Button>
+            <Region VBox.vgrow="ALWAYS" />
+            <Button styleClass="nav-button" text="Configuración" maxWidth="Infinity">
+                <graphic><FontIcon iconLiteral="fas-cog" iconSize="15" styleClass="nav-icon" /></graphic>
+            </Button>
+        </VBox>
+    </left>
+
+    <center>
+        <VBox styleClass="content" spacing="18">
+            <HBox alignment="CENTER_LEFT" spacing="8">
+                <Label styleClass="breadcrumb-active" text="Dashboard" />
+                <Label styleClass="breadcrumb" text=" / Panel general" />
+                <Region HBox.hgrow="ALWAYS" />
+            </HBox>
+
+            <GridPane styleClass="dashboard-grid" hgap="16" vgap="16">
+                <columnConstraints>
+                    <ColumnConstraints percentWidth="25" />
+                    <ColumnConstraints percentWidth="25" />
+                    <ColumnConstraints percentWidth="25" />
+                    <ColumnConstraints percentWidth="25" />
+                </columnConstraints>
+                <rowConstraints>
+                    <RowConstraints prefHeight="112" />
+                    <RowConstraints prefHeight="112" />
+                </rowConstraints>
+
+                <VBox styleClass="metric-card, metric-blue" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                    <Label styleClass="metric-value" text="12" />
+                    <HBox alignment="CENTER_LEFT" spacing="8">
+                        <Label styleClass="metric-title" text="Ventas hoy" HBox.hgrow="ALWAYS" />
+                        <FontIcon iconLiteral="fas-cash-register" iconSize="21" styleClass="metric-icon" />
+                    </HBox>
+                </VBox>
+                <VBox styleClass="metric-card, metric-green" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                    <Label styleClass="metric-value" text="485.000" />
+                    <HBox alignment="CENTER_LEFT" spacing="8">
+                        <Label styleClass="metric-title" text="Ingresos PYG" HBox.hgrow="ALWAYS" />
+                        <FontIcon iconLiteral="fas-coins" iconSize="21" styleClass="metric-icon" />
+                    </HBox>
+                </VBox>
+                <VBox styleClass="metric-card, metric-red" GridPane.columnIndex="2" GridPane.rowIndex="0">
+                    <Label styleClass="metric-value" text="34" />
+                    <HBox alignment="CENTER_LEFT" spacing="8">
+                        <Label styleClass="metric-title" text="Productos" HBox.hgrow="ALWAYS" />
+                        <FontIcon iconLiteral="fas-box-open" iconSize="21" styleClass="metric-icon" />
+                    </HBox>
+                </VBox>
+                <VBox styleClass="metric-card, metric-orange" GridPane.columnIndex="3" GridPane.rowIndex="0">
+                    <Label styleClass="metric-value" text="3" />
+                    <HBox alignment="CENTER_LEFT" spacing="8">
+                        <Label styleClass="metric-title" text="Devoluciones" HBox.hgrow="ALWAYS" />
+                        <FontIcon iconLiteral="fas-undo" iconSize="21" styleClass="metric-icon" />
+                    </HBox>
+                </VBox>
+
+                <Button styleClass="action-card, action-red" text="Nueva venta"
+                        onAction="#openNewSale" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                    <graphic><FontIcon iconLiteral="fas-cart-plus" iconSize="22" styleClass="action-icon" /></graphic>
+                </Button>
+                <Button styleClass="action-card, action-orange" text="Administrar productos"
+                        onAction="#openProducts" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                    <graphic><FontIcon iconLiteral="fas-boxes" iconSize="22" styleClass="action-icon" /></graphic>
+                </Button>
+                <Button styleClass="action-card, action-cyan" text="Historial de ventas"
+                        onAction="#openHistory" GridPane.columnIndex="2" GridPane.rowIndex="1">
+                    <graphic><FontIcon iconLiteral="fas-receipt" iconSize="22" styleClass="action-icon" /></graphic>
+                </Button>
+                <Button styleClass="action-card, action-green" text="Devoluciones"
+                        onAction="#openHistory" GridPane.columnIndex="3" GridPane.rowIndex="1">
+                    <graphic><FontIcon iconLiteral="fas-undo" iconSize="22" styleClass="action-icon" /></graphic>
+                </Button>
+            </GridPane>
+
+            <HBox styleClass="status-card" alignment="CENTER_LEFT" spacing="16">
+                <VBox spacing="4" HBox.hgrow="ALWAYS">
+                    <Label styleClass="status-label" text="Estado de base de datos" />
+                    <Label fx:id="databaseStatus" styleClass="status-value" />
+                </VBox>
+                <VBox spacing="4" HBox.hgrow="ALWAYS">
+                    <Label styleClass="status-label" text="Catálogo" />
+                    <Label fx:id="categoryStatus" styleClass="status-value" />
+                </VBox>
+            </HBox>
+        </VBox>
+    </center>
+</BorderPane>
