@@ -250,3 +250,8 @@ Haz clic derecho sobre la fila para **Gestionar stock**, **Editar producto** o *
 
 ### Stock por teclado y tablas
 En Gestionar stock, completa la operación, cantidad y motivo. **Enter** abre el resumen; suelta la tecla y pulsa **Enter** otra vez para guardar. **Esc** cancela la confirmación conservando los datos. Las tablas mantienen el orden de sus columnas y se ajustan al tamaño de la ventana.
+
+### imagenes
+<img width="1365" height="697" alt="image" src="https://github.com/user-attachments/assets/a874ab3e-8e01-4e1a-813d-870618d7ac3f" />
+
+
