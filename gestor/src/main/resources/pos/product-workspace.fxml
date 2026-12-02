@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="pos.controller.ProductWorkspaceController" styleClass="product-workspace" minWidth="0" minHeight="0">
+    <top><HBox spacing="12" alignment="CENTER_LEFT" styleClass="workspace-toolbar">
+        <Button fx:id="backButton" text="Volver al catálogo" onAction="#back" cancelButton="true" styleClass="button-secondary"><graphic><FontIcon iconLiteral="fas-arrow-left" iconSize="14"/></graphic></Button>
+        <Label fx:id="taskTitle" styleClass="breadcrumb-active"/><Label fx:id="backHint" text="Esc: volver" styleClass="field-help"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label fx:id="taskStatus" styleClass="field-help" wrapText="true" visible="false" managed="false"/>
+    </HBox></top>
+    <center><StackPane fx:id="taskContent" alignment="TOP_CENTER" minWidth="0" minHeight="0"/></center>
+</BorderPane>

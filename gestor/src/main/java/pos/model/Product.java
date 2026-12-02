@@ -9,5 +9,10 @@ public record Product(
         SaleUnit saleUnit,
         BigDecimal unitPrice,
         BigDecimal pricePerKg,
-        boolean active) {
+        boolean active,
+        Long stockAmount) {
+    public Product(long id, long categoryId, String name, SaleUnit saleUnit,
+            BigDecimal unitPrice, BigDecimal pricePerKg, boolean active) {
+        this(id, categoryId, name, saleUnit, unitPrice, pricePerKg, active, null);
+    }
 }

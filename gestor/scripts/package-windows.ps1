@@ -4,7 +4,8 @@ param(
     [string]$PackageType = 'msi',
     [string]$JdkHome = $env:JAVA_HOME,
     [string]$MavenCommand = 'mvn.cmd',
-    [string]$IconPath
+    [string]$IconPath,
+    [string[]]$VerificationArguments = @()
 )
 
 $ErrorActionPreference = 'Stop'
@@ -71,6 +72,25 @@ $testDataDirectory = Join-Path $targetDirectory 'package-test-data'
 $appJarName = "$artifactId-$appVersion.jar"
 $appJar = Join-Path $targetDirectory $appJarName
 
+# Never recursively remove a computed directory outside this build's target.
+function Assert-BuildTargetPath([string]$candidate) {
+    $buildRoot = [IO.Path]::GetFullPath($targetDirectory).TrimEnd('\') + '\'
+    $resolved = [IO.Path]::GetFullPath($candidate)
+    if (-not $resolved.StartsWith($buildRoot, [StringComparison]::OrdinalIgnoreCase)) {
+        throw "La ruta calculada sale de target: $resolved"
+    }
+    if (Test-Path -LiteralPath $resolved) {
+        $item = Get-Item -LiteralPath $resolved -Force
+        if (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) {
+            throw "No se permite borrar una ruta de compilación enlazada: $resolved"
+        }
+    }
+    return $resolved
+}
+$testDataDirectory = Assert-BuildTargetPath $testDataDirectory
+$runtimeDirectory = Assert-BuildTargetPath $runtimeDirectory
+
+
 $previousAppData = $env:APPDATA
 try {
     $env:APPDATA = $testDataDirectory
@@ -83,6 +103,7 @@ try {
         '-DincludeScope=runtime',
         "-DoutputDirectory=$libraryDirectory"
     )
+    $mavenArguments += $VerificationArguments
     & $maven.Source @mavenArguments
     if ($LASTEXITCODE -ne 0) {
         throw "Maven terminó con código $LASTEXITCODE."
@@ -90,6 +111,7 @@ try {
 } finally {
     $env:APPDATA = $previousAppData
     if (Test-Path $testDataDirectory) {
+        $testDataDirectory = Assert-BuildTargetPath $testDataDirectory
         Remove-Item -LiteralPath $testDataDirectory -Recurse -Force
     }
 }
@@ -109,7 +131,7 @@ foreach ($module in @('base', 'graphics', 'controls', 'fxml')) {
 }
 $classPath = $dependencyJars -join [IO.Path]::PathSeparator
 $moduleOutput = & $jdepsExe -q --multi-release 25 --print-module-deps `
-    --ignore-missing-deps --class-path $classPath $appJar @dependencyJars
+    --ignore-missing-deps --class-path $classPath $appJar
 if ($LASTEXITCODE -ne 0) {
     throw "jdeps terminó con código $LASTEXITCODE."
 }
@@ -117,9 +139,12 @@ $modules = ($moduleOutput | Select-Object -Last 1).Trim()
 if ([string]::IsNullOrWhiteSpace($modules)) {
     throw 'jdeps no pudo determinar los módulos requeridos para el runtime.'
 }
+# jdeps cannot infer locale providers and every reflective/native dependency.
+$modules = (($modules -split ',') + @('jdk.localedata', 'jdk.charsets', 'jdk.crypto.ec', 'jdk.zipfs', 'jdk.unsupported') | Sort-Object -Unique) -join ','
 
 if (Test-Path $runtimeDirectory) {
-    Remove-Item -Path $runtimeDirectory -Recurse -Force
+    $runtimeDirectory = Assert-BuildTargetPath $runtimeDirectory
+    Remove-Item -LiteralPath $runtimeDirectory -Recurse -Force
 }
 & $jlinkExe --module-path (Join-Path $JdkHome 'jmods') `
     --add-modules $modules `

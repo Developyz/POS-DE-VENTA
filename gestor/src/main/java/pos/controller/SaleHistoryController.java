@@ -1,4 +1,4 @@
-package pos;
+package pos.controller;
 
 import java.io.IOException;
 import java.text.NumberFormat;
@@ -22,6 +22,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextFormatter;
+import pos.App;
 import pos.model.PaymentMethod;
 import pos.model.Refund;
 import pos.model.RefundDetail;
@@ -38,7 +39,42 @@ import pos.service.RefundService;
 import pos.service.SaleHistoryService;
 import pos.service.ValidationException;
 
-public class SaleHistoryController {
+public class SaleHistoryController implements pos.ui.WorkspaceScreen {
+    private boolean restoringSelection;
+    private boolean restoringRefundLineSelection;
+    private SaleLineHistory refundEditorLine;
+    private String refundQuantityBaseline = "";
+
+    private static String normalizedQuantity(String value) {
+        return (value == null ? "" : value.trim()).replaceFirst("^0+(?!$)", "");
+    }
+
+    private boolean hasUnaddedLineChanges() {
+        return refundEditorLine != null &&
+                (!normalizedQuantity(refundQuantityField.getText()).equals(normalizedQuantity(refundQuantityBaseline))
+                        || restockCheckBox.isSelected());
+    }
+    @FXML private javafx.scene.control.CheckBox restockCheckBox;
+    @FXML private TableColumn<PendingRefundLine,String> pendingStockColumn;
+
+    @Override public boolean hasPendingWork() {
+        return !pendingRefundLines.isEmpty() || !refundReasonField.getText().isBlank()
+                || !transferReferenceField.getText().isBlank() || hasUnaddedLineChanges();
+    }
+
+    private boolean discardRefund() {
+        if (!hasPendingWork()) { return true; }
+        if (!pos.ui.Confirmations.discard(salesTable.getScene().getWindow(),
+                "La devolución pendiente no se guardó. ¿Deseas descartarla para cambiar de venta o búsqueda?")) { return false; }
+        pendingRefundLines.clear(); refundReasonField.clear(); transferReferenceField.clear();
+        renderRefundLine(null);
+        return true;
+    }
+
+    @Override public void onShown() {
+        if (!hasPendingWork()) { loadSales(selectedHistory == null ? 0 : selectedHistory.summary().id()); }
+    }
+
     private static final NumberFormat CURRENCY_FORMAT =
             NumberFormat.getIntegerInstance(Locale.forLanguageTag("es-PY"));
     private static final DateTimeFormatter DATE_FORMAT =
@@ -134,6 +170,10 @@ public class SaleHistoryController {
 
     @FXML
     public void initialize() {
+        pos.ui.TableReadability.flexible(salesTable,ticketColumn,95);
+        pos.ui.TableReadability.flexible(saleLinesTable,lineProductColumn,150);
+        refundsTable.setColumnResizePolicy(javafx.scene.control.TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+        pendingRefundTable.setColumnResizePolicy(javafx.scene.control.TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         configureTables();
         refundQuantityField.setTextFormatter(new TextFormatter<String>(change ->
                 change.getControlNewText().matches("\\d*") ? change : null));
@@ -168,6 +208,7 @@ public class SaleHistoryController {
 
     @FXML
     private void clearSearch() {
+        if (!discardRefund()) { return; }
         ticketSearchField.clear();
         fromDatePicker.setValue(null);
         toDatePicker.setValue(null);
@@ -176,7 +217,8 @@ public class SaleHistoryController {
 
     @FXML
     private void addRefundLine() {
-        SaleLineHistory line = saleLinesTable.getSelectionModel().getSelectedItem();
+        if (restoringRefundLineSelection) { return; }
+        SaleLineHistory line = refundEditorLine;
         if (selectedHistory == null || line == null) {
             showFeedback("Selecciona una línea de venta.", true);
             return;
@@ -199,8 +241,8 @@ public class SaleHistoryController {
             }
 
             RefundDetail detail = line.saleUnit() == SaleUnit.UNIT
-                    ? new RefundDetail(line.id(), amount, null)
-                    : new RefundDetail(line.id(), null, amount);
+                    ? new RefundDetail(line.id(), amount, null, restockCheckBox.isSelected())
+                    : new RefundDetail(line.id(), null, amount, restockCheckBox.isSelected());
             int remaining = line.saleUnit() == SaleUnit.UNIT
                     ? line.quantity() - line.returnedQuantity()
                     : line.grams() - line.returnedGrams();
@@ -220,9 +262,12 @@ public class SaleHistoryController {
                     selectedHistory.summary().id(),
                     List.of(detail));
             pendingRefundLines.add(new PendingRefundLine(line, detail, lineTotal));
+            restockCheckBox.setSelected(false);
             refundTotalLabel.setText(formatMoney(total));
             saveRefundButton.setDisable(false);
             refundQuantityField.clear();
+            refundQuantityBaseline = "";
+            restockCheckBox.setSelected(false);
             showFeedback("", false);
         } catch (ValidationException | RepositoryException exception) {
             showFeedback(exception.getMessage(), true);
@@ -241,6 +286,7 @@ public class SaleHistoryController {
 
     @FXML
     private void saveRefund() {
+        if (restoringRefundLineSelection) { return; }
         if (selectedHistory == null || pendingRefundLines.isEmpty()) {
             showFeedback("Agrega al menos un producto a devolver.", true);
             return;
@@ -258,6 +304,12 @@ public class SaleHistoryController {
             return;
         }
 
+        if (hasUnaddedLineChanges()) {
+            if (!pos.ui.Confirmations.discard(salesTable.getScene().getWindow(),
+                    "Este producto tiene cambios sin agregar. ¿Deseas descartarlos y continuar con los productos ya agregados?")) { return; }
+            renderRefundLine(refundEditorLine);
+        }
+
         long amount = pendingRefundLines.stream()
                 .mapToLong(PendingRefundLine::refundAmount)
                 .sum();
@@ -270,6 +322,9 @@ public class SaleHistoryController {
                 ButtonType.OK);
         confirmation.setTitle("Confirmar devolución");
         confirmation.setHeaderText(null);
+        confirmation.getDialogPane().getStyleClass().add("app-dialog-destructive");
+        ((Button)confirmation.getDialogPane().lookupButton(ButtonType.OK)).setText("Registrar reembolso");
+        pos.ui.AppDialogs.style(confirmation);
         if (confirmation.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
             return;
         }
@@ -335,16 +390,23 @@ public class SaleHistoryController {
 
     private void configureTables() {
         ticketColumn.setCellValueFactory(
-                cell -> new ReadOnlyStringWrapper(cell.getValue().ticketNumber()));
+                cell -> new ReadOnlyStringWrapper(cell.getValue().ticketNumber()+"\n"+cell.getValue().soldAt().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yy"))));
+        pos.ui.TableReadability.wrap(ticketColumn);
         saleDateColumn.setCellValueFactory(cell ->
-                new ReadOnlyStringWrapper(formatDate(cell.getValue().soldAt())));
+                new ReadOnlyStringWrapper(cell.getValue().soldAt().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yy"))));
         saleTotalColumn.setCellValueFactory(cell ->
                 new ReadOnlyStringWrapper(formatMoney(cell.getValue().totalAmount())));
         saleNetColumn.setCellValueFactory(cell ->
                 new ReadOnlyStringWrapper(formatMoney(cell.getValue().netAmount())));
 
-        lineProductColumn.setCellValueFactory(cell ->
-                new ReadOnlyStringWrapper(cell.getValue().productName()));
+        lineProductColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(
+                cell.getValue().productName() + "\nVendido: " + formatQuantity(cell.getValue())
+                        + " · " + formatUnitPrice(cell.getValue())
+                        + "\nDevuelto: " + formatReturned(cell.getValue())));
+        pos.ui.TableReadability.wrap(lineProductColumn);
+        lineQuantityColumn.setVisible(false);
+        lineReturnedColumn.setVisible(false);
+        linePriceColumn.setVisible(false);
         lineQuantityColumn.setCellValueFactory(cell ->
                 new ReadOnlyStringWrapper(formatQuantity(cell.getValue())));
         lineReturnedColumn.setCellValueFactory(cell ->
@@ -365,6 +427,7 @@ public class SaleHistoryController {
         refundAmountColumn.setCellValueFactory(cell ->
                 new ReadOnlyStringWrapper(formatMoney(cell.getValue().totalAmount())));
 
+        pendingStockColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().detail().restock()?"Reingresa":"No reingresa"));
         pendingProductColumn.setCellValueFactory(cell ->
                 new ReadOnlyStringWrapper(cell.getValue().line().productName()));
         pendingQuantityColumn.setCellValueFactory(cell ->
@@ -374,12 +437,16 @@ public class SaleHistoryController {
     }
 
     private void loadSales(long selectSaleId) {
+        if (!discardRefund()) { return; }
         try {
             List<SaleSummary> sales = saleHistoryService.findSales(
                     fromDatePicker.getValue(),
                     toDatePicker.getValue(),
                     ticketSearchField.getText());
             salesTable.setItems(FXCollections.observableArrayList(sales));
+            pos.ui.TableReadability.money(saleTotalColumn,sales,100);
+            pos.ui.TableReadability.money(saleNetColumn,sales,100);
+            pos.ui.TableReadability.size(salesTable,ticketColumn,95);
             if (selectSaleId > 0) {
                 sales.stream()
                         .filter(sale -> sale.id() == selectSaleId)
@@ -400,6 +467,16 @@ public class SaleHistoryController {
     }
 
     private void showSale(SaleSummary sale) {
+        if (restoringSelection) { return; }
+        if (!discardRefund()) {
+            var previous = selectedHistory == null ? null : selectedHistory.summary();
+            javafx.application.Platform.runLater(() -> {
+                restoringSelection = true;
+                try { salesTable.getSelectionModel().select(previous); }
+                finally { restoringSelection = false; }
+            });
+            return;
+        }
         pendingRefundLines.clear();
         refundReasonField.clear();
         transferReferenceField.clear();
@@ -419,6 +496,8 @@ public class SaleHistoryController {
             refundedAmountLabel.setText(formatMoney(summary.refundedAmount()));
             netAmountLabel.setText(formatMoney(summary.netAmount()));
             saleLinesTable.setItems(FXCollections.observableArrayList(selectedHistory.lines()));
+            pos.ui.TableReadability.money(lineTotalColumn,selectedHistory.lines(),100);
+            pos.ui.TableReadability.size(saleLinesTable,lineProductColumn,150);
             refundsTable.setItems(FXCollections.observableArrayList(selectedHistory.refunds()));
             paymentSummaryLabel.setText(formatPayments(selectedHistory.payments()));
             saleLinesTable.getSelectionModel().clearSelection();
@@ -431,13 +510,35 @@ public class SaleHistoryController {
     }
 
     private void selectLine(SaleLineHistory line) {
+        if (restoringRefundLineSelection) { return; }
+        if (line != null && refundEditorLine != null && line.id() == refundEditorLine.id()) { return; }
+        if (hasUnaddedLineChanges() && !pos.ui.Confirmations.discard(salesTable.getScene().getWindow(),
+                "Este producto tiene cambios sin agregar. ¿Deseas descartarlos?")) {
+            var previous = refundEditorLine;
+            restoringRefundLineSelection = true;
+            javafx.application.Platform.runLater(() -> {
+                try { saleLinesTable.getSelectionModel().select(previous); }
+                finally { restoringRefundLineSelection = false; }
+            });
+            return;
+        }
+        renderRefundLine(line);
+    }
+
+    private void renderRefundLine(SaleLineHistory line) {
         boolean available = line != null && (line.saleUnit() == SaleUnit.UNIT
                 ? line.returnedQuantity() < line.quantity()
                 : line.returnedGrams() < line.grams());
+        refundEditorLine = available ? line : null;
         addRefundLineButton.setDisable(!available);
+        refundQuantityField.setDisable(!available);
+        restockCheckBox.setDisable(!available);
+        restockCheckBox.setSelected(false);
         if (!available) {
             refundQuantityLabel.setText("Cantidad o peso pendiente");
             refundQuantityField.clear();
+            refundQuantityBaseline = "";
+            restockCheckBox.setSelected(false);
             refundQuantityField.setPromptText("Selecciona una línea disponible");
             return;
         }
@@ -453,6 +554,7 @@ public class SaleHistoryController {
             refundQuantityField.setPromptText("Máximo " + remaining);
             refundQuantityField.setText(Integer.toString(remaining));
         }
+        refundQuantityBaseline = refundQuantityField.getText();
     }
 
     private void clearSaleDetails() {
@@ -507,7 +609,7 @@ public class SaleHistoryController {
                 .map(detail -> detail.productName() + " "
                         + (detail.quantity() != null
                                 ? detail.quantity() + " un."
-                                : detail.grams() + " g"))
+                                : detail.grams() + " g") + (detail.restock()?" (reingreso solicitado)":" (sin reingreso)"))
                 .reduce((first, second) -> first + ", " + second)
                 .orElse("Sin detalle");
     }
@@ -590,4 +692,6 @@ public class SaleHistoryController {
             }
         }
     }
+    @FXML private void openBackups() throws IOException {App.showBackups();}
+
 }

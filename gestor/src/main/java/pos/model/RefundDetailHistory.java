@@ -4,5 +4,8 @@ public record RefundDetailHistory(
         String productName,
         Integer quantity,
         Integer grams,
-        long refundAmount) {
+        long refundAmount, boolean restock) {
+    public RefundDetailHistory(String productName,Integer quantity,Integer grams,long refundAmount) {
+        this(productName,quantity,grams,refundAmount,false);
+    }
 }

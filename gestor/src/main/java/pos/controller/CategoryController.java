@@ -1,4 +1,4 @@
-package pos;
+package pos.controller;
 
 import java.io.IOException;
 import java.util.Locale;
@@ -21,6 +21,7 @@ import javafx.scene.layout.VBox;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import org.kordamp.ikonli.javafx.FontIcon;
+import pos.App;
 import pos.model.Category;
 import pos.model.CategoryIcon;
 import pos.repository.CategoryRepository;
@@ -28,7 +29,22 @@ import pos.repository.RepositoryException;
 import pos.service.CategoryService;
 import pos.service.ValidationException;
 
-public class CategoryController {
+public class CategoryController implements pos.ui.WorkspaceScreen {
+    private String editorBaseline;
+    private boolean restoringSelection;
+
+    private String editorValue() {
+        return nameField.getText() + "|" + iconComboBox.getValue() + "|" + colorPicker.getValue();
+    }
+    @Override public boolean hasPendingWork() { return editorBaseline != null && !editorBaseline.equals(editorValue()); }
+    @Override public void onShown() {
+        if (!hasPendingWork()) { loadCategories(selectedCategory == null ? 0 : selectedCategory.id()); }
+    }
+    private boolean discardEditor() {
+        return !hasPendingWork() || pos.ui.Confirmations.discard(categoryList.getScene().getWindow(),
+                "Hay cambios en la categoría sin guardar. ¿Deseas descartarlos?");
+    }
+
     private static final String DEFAULT_COLOR = "#32A9D2";
 
     private final CategoryService categoryService =
@@ -83,6 +99,7 @@ public class CategoryController {
                 (observable, previous, selected) -> refreshPreview());
 
         loadCategories(0);
+        editorBaseline = editorValue();
     }
 
     @FXML
@@ -96,7 +113,7 @@ public class CategoryController {
                         nameField.getText(),
                         icon == null ? null : icon.key(),
                         colorHex);
-                clearForm();
+                resetForm();
                 loadCategories(created.id());
                 showFeedback("Categoría creada correctamente.", false);
             } else {
@@ -106,6 +123,7 @@ public class CategoryController {
                         nameField.getText(),
                         icon == null ? null : icon.key(),
                         colorHex);
+                editorBaseline = editorValue();
                 loadCategories(id);
                 showFeedback("Cambios guardados.", false);
             }
@@ -116,6 +134,9 @@ public class CategoryController {
 
     @FXML
     private void toggleCategoryStatus() {
+        if(categoryList.getSelectionModel().getSelectedItem()==null
+                || !categoryList.getItems().contains(categoryList.getSelectionModel().getSelectedItem())) return;
+        if (!discardEditor()) { return; }
         if (selectedCategory == null) {
             return;
         }
@@ -131,6 +152,9 @@ public class CategoryController {
         confirmation.setHeaderText(null);
         confirmation.setTitle("Confirmar acción");
 
+        if(!activate) confirmation.getDialogPane().getStyleClass().add("app-dialog-destructive");
+        ((Button)confirmation.getDialogPane().lookupButton(ButtonType.OK)).setText(activate?"Activar categoría":"Desactivar categoría");
+        pos.ui.AppDialogs.style(confirmation);
         if (confirmation.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
             return;
         }
@@ -138,6 +162,7 @@ public class CategoryController {
         try {
             long id = selectedCategory.id();
             categoryService.setCategoryActive(id, activate);
+            editorBaseline = editorValue();
             loadCategories(id);
             showFeedback(
                     activate ? "Categoría activada." : "Categoría desactivada.",
@@ -149,6 +174,9 @@ public class CategoryController {
 
     @FXML
     private void deleteCategory() {
+        if(categoryList.getSelectionModel().getSelectedItem()==null
+                || !categoryList.getItems().contains(categoryList.getSelectionModel().getSelectedItem())) return;
+        if (!discardEditor()) { return; }
         if (selectedCategory == null) {
             return;
         }
@@ -162,13 +190,16 @@ public class CategoryController {
         confirmation.setHeaderText(null);
         confirmation.setTitle("Eliminar categoría");
 
+        confirmation.getDialogPane().getStyleClass().add("app-dialog-destructive");
+        ((Button)confirmation.getDialogPane().lookupButton(ButtonType.OK)).setText("Eliminar categoría");
+        pos.ui.AppDialogs.style(confirmation);
         if (confirmation.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
             return;
         }
 
         try {
             categoryService.deleteCategory(selectedCategory.id());
-            clearForm();
+            resetForm();
             loadCategories(0);
             showFeedback("Categoría eliminada.", false);
         } catch (RepositoryException exception) {
@@ -178,8 +209,14 @@ public class CategoryController {
 
     @FXML
     private void clearForm() {
+        if (discardEditor()) { resetForm(); }
+    }
+
+    private void resetForm() {
         selectedCategory = null;
+        restoringSelection = true;
         categoryList.getSelectionModel().clearSelection();
+        restoringSelection = false;
         nameField.clear();
         iconComboBox.getSelectionModel().select(CategoryIcon.TAG);
         colorPicker.setValue(Color.web(DEFAULT_COLOR));
@@ -189,6 +226,7 @@ public class CategoryController {
         deleteButton.setDisable(true);
         toggleStatusButton.setText("Desactivar");
         showFeedback("", false);
+        editorBaseline = editorValue();
     }
 
     @FXML
@@ -237,6 +275,18 @@ public class CategoryController {
     }
 
     private void selectCategory(Category category) {
+        boolean visibleSelection=category!=null && categoryList.getItems().contains(category);
+        toggleStatusButton.setDisable(!visibleSelection);deleteButton.setDisable(!visibleSelection);
+        if (restoringSelection || category==null) { return; }
+        if (!discardEditor()) {
+            var previous = selectedCategory;
+            javafx.application.Platform.runLater(() -> {
+                restoringSelection = true;
+                try { categoryList.getSelectionModel().select(previous); }
+                finally { restoringSelection = false; }
+            });
+            return;
+        }
         selectedCategory = category;
         boolean hasSelection = category != null;
         toggleStatusButton.setDisable(!hasSelection);
@@ -251,6 +301,7 @@ public class CategoryController {
         formTitle.setText("Editar categoría");
         saveButton.setText("Guardar cambios");
         toggleStatusButton.setText(category.active() ? "Desactivar" : "Activar");
+        editorBaseline = editorValue();
         showFeedback(
                 category.active() ? "Categoría activa" : "Categoría inactiva",
                 false);
@@ -335,4 +386,6 @@ public class CategoryController {
             setText(null);
         }
     }
+    @FXML private void openBackups() throws IOException {App.showBackups();}
+
 }

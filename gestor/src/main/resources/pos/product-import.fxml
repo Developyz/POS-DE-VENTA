@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="pos.controller.ProductImportController" styleClass="content, embedded-task" spacing="10" minWidth="0" minHeight="0" prefWidth="1000" prefHeight="600">
+    <Label text="Importar Excel" styleClass="page-title"/>
+    <Label text="Solo crea productos nuevos; no actualiza los existentes." wrapText="true" styleClass="page-subtitle"/>
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Button fx:id="templateButton" text="Guardar plantilla" onAction="#saveTemplate" styleClass="button-secondary"/>
+        <Button fx:id="chooseButton" text="Elegir Excel" onAction="#chooseFile" styleClass="button-primary"/>
+        <Button fx:id="reloadButton" text="Releer archivo" onAction="#reloadFile" disable="true" styleClass="button-secondary"/>
+        <Label fx:id="fileLabel" text="" styleClass="field-help" wrapText="true"/>
+    </HBox>
+    <TitledPane fx:id="formatHelpPane" text="Formato del archivo" expanded="false" animated="false" maxHeight="-Infinity" styleClass="context-help"><content><VBox spacing="8">
+        <Label text="Columnas: Nombre, Categoría, Modalidad (Unidad o Peso) y Precio en guaraníes enteros." wrapText="true"/>
+        <Label text="Usa categorías existentes y activas. Máximo 5000 productos; valores sin fórmulas. Puedes descargar una plantilla." wrapText="true"/>
+    </VBox></content></TitledPane>
+    <HBox fx:id="operationBox" spacing="10" alignment="CENTER_LEFT" visible="false" managed="false">
+        <ProgressBar fx:id="operationProgress" progress="-1" prefWidth="150" minWidth="80"/>
+        <Label fx:id="operationLabel" wrapText="true" styleClass="field-help" HBox.hgrow="ALWAYS"/>
+        <Button fx:id="cancelReadingButton" text="Cancelar lectura" onAction="#cancelReading" styleClass="button-secondary"/>
+    </HBox>
+    <TableView fx:id="previewTable" styleClass="product-table" minHeight="0" VBox.vgrow="ALWAYS">
+        <placeholder><Label text="Elige un Excel para revisar los productos antes de guardarlos." wrapText="true"/></placeholder>
+        <columns>
+            <TableColumn reorderable="false" fx:id="rowColumn" text="Fila" prefWidth="48" minWidth="45"/>
+            <TableColumn reorderable="false" fx:id="nameColumn" text="Producto" prefWidth="190"/>
+            <TableColumn reorderable="false" fx:id="categoryColumn" text="Categoria" prefWidth="120"/>
+            <TableColumn reorderable="false" fx:id="modeColumn" text="Modalidad" prefWidth="90"/>
+            <TableColumn reorderable="false" fx:id="priceColumn" text="Precio" prefWidth="100"/>
+            <TableColumn reorderable="false" fx:id="resultColumn" text="Resultado / error" prefWidth="360"/>
+        </columns>
+    </TableView>
+    <Label fx:id="summaryLabel" text="" wrapText="true" minHeight="-Infinity"/>
+    <HBox spacing="10" alignment="CENTER_RIGHT">
+        
+        <Button fx:id="importButton" text="Confirmar importacion" onAction="#confirmImport" disable="true" styleClass="button-primary"/>
+    </HBox>
+</VBox>

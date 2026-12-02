@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="pos.controller.StockController" fx:id="stockRoot" styleClass="content" minWidth="0" minHeight="0">
+ <top><VBox spacing="6" styleClass="product-editor-heading"><Label text="Gestionar stock" styleClass="page-title"/><Label fx:id="productLabel" wrapText="true" styleClass="panel-title"/><Label fx:id="balanceLabel" styleClass="page-subtitle"/></VBox></top>
+ <center><ScrollPane fx:id="stockScroll" fitToWidth="true" hbarPolicy="NEVER" minWidth="0" minHeight="0"><content><VBox spacing="14" styleClass="product-editor-fields">
+  <VBox spacing="6" maxWidth="600"><Label text="Operación *" labelFor="${operationBox}" styleClass="field-label"/><ComboBox fx:id="operationBox" maxWidth="Infinity"/></VBox>
+  <Label fx:id="operationHelp" wrapText="true" styleClass="field-help"/>
+  <VBox spacing="6" maxWidth="600"><Label fx:id="amountLabel" text="Cantidad *" labelFor="${amountField}" styleClass="field-label"/><TextField fx:id="amountField" promptText="Solo números enteros"/></VBox>
+  <VBox spacing="6" maxWidth="600"><Label text="Motivo o referencia *" labelFor="${reasonField}" styleClass="field-label"/><TextField fx:id="reasonField" promptText="Ej. Compra al proveedor"/></VBox>
+  <Label fx:id="previewLabel" wrapText="true" styleClass="field-label"/>
+  <Label fx:id="feedbackLabel" wrapText="true" styleClass="feedback-error"/>
+  <Label text="Últimos 100 movimientos" styleClass="panel-title"/>
+  <TableView fx:id="movementTable" prefHeight="220" minHeight="180" styleClass="product-table"><placeholder><Label text="Todavía no hay movimientos registrados."/></placeholder><columns>
+   <TableColumn reorderable="false" fx:id="dateColumn" text="Fecha" prefWidth="145"/>
+   <TableColumn reorderable="false" fx:id="typeColumn" text="Movimiento" prefWidth="165"/>
+   <TableColumn reorderable="false" fx:id="deltaColumn" text="Cambio" prefWidth="100"/>
+   <TableColumn reorderable="false" fx:id="balanceColumn" text="Saldo" prefWidth="110"/>
+   <TableColumn reorderable="false" fx:id="reasonColumn" text="Motivo / referencia" prefWidth="260"/>
+  </columns></TableView>
+ </VBox></content></ScrollPane></center>
+ <bottom><HBox spacing="10" alignment="CENTER_RIGHT" styleClass="product-editor-actions"><Button text="Cancelar" onAction="#cancel" styleClass="button-secondary"/><Button fx:id="saveButton" text="Guardar movimiento" onAction="#save" styleClass="button-primary"/></HBox></bottom>
+</BorderPane>

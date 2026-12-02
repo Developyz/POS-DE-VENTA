@@ -41,6 +41,21 @@ public class RefundRepository {
 
                 insertRefundDetails(connection, refundId, refund);
                 insertRefundPayment(connection, refundId, refund, refundTotal);
+                for (RefundDetail detail : refund.details()) {
+                    if (!detail.restock()) continue;
+                    try(var query=connection.prepareStatement("SELECT product_id,sale_unit FROM sale_detail WHERE id=? AND sale_id=?")) {
+                        query.setLong(1,detail.saleDetailId());query.setLong(2,refund.saleId());
+                        try(var row=query.executeQuery()) {
+                            if(!row.next()) throw new SQLException("No se encontró el producto devuelto");
+                            long productId=row.getLong("product_id");var state=StockRepository.read(connection,productId);
+                            if(!state.unit().name().equals(row.getString("sale_unit"))) throw new RepositoryException("Cambió la modalidad del producto. Quita esa línea, agrégala sin reingreso y revisa su stock por separado.");
+                            if(state.amount()!=null) {
+                                long amount=detail.quantity()!=null?detail.quantity().longValue():detail.grams().longValue();
+                                StockRepository.write(connection,productId,state.unit(),amount,Math.addExact(state.amount(),amount),"REFUND",refund.reason(),null,refundId);
+                            }
+                        }
+                    }
+                }
 
                 connection.commit();
                 return refundId;
@@ -152,10 +167,12 @@ public class RefundRepository {
                     return lineTotal - returnedAmount;
                 }
 
-                return BigDecimal.valueOf(result.getLong("applied_price_per_kg"))
+                long roundedAmount = BigDecimal.valueOf(result.getLong("applied_price_per_kg"))
                         .multiply(BigDecimal.valueOf(detail.grams()))
                         .divide(BigDecimal.valueOf(1000), 0, RoundingMode.HALF_UP)
                         .longValueExact();
+                // Repeated HALF_UP rounding must never refund more than was charged.
+                return Math.min(roundedAmount, lineTotal - returnedAmount);
             } catch (ArithmeticException exception) {
                 throw new SQLException("El importe de la devolución supera el límite permitido", exception);
             }
@@ -193,8 +210,8 @@ public class RefundRepository {
             Refund refund) throws SQLException {
         String sql = """
                 INSERT INTO refund_detail(
-                    refund_id, sale_detail_id, quantity, grams, refund_amount
-                ) VALUES (?, ?, ?, ?, ?)
+                    refund_id, sale_detail_id, quantity, grams, refund_amount, restock
+                ) VALUES (?, ?, ?, ?, ?, ?)
                 """;
 
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -208,6 +225,7 @@ public class RefundRepository {
                 statement.setObject(3, detail.quantity());
                 statement.setObject(4, detail.grams());
                 statement.setLong(5, amount);
+                statement.setInt(6, detail.restock() ? 1 : 0);
                 statement.executeUpdate();
             }
         }

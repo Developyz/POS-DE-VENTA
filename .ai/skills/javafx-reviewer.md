@@ -188,3 +188,8 @@ Incluir:
 * lista de archivos que conviene modificar primero
 * acciones recomendadas a corto plazo
 * acciones recomendadas a mediano plazo
+
+
+## Claridad de información
+
+Antes de trabajar sobre una pantalla o sus mensajes, leer `.ai/prompts/80-claridad-visual-y-reduccion-texto.md` y aplicar su revisión de densidad, jerarquía y divulgación progresiva. No añadir ayudas permanentes que repitan etiquetas o acciones ya visibles.

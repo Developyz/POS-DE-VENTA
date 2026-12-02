@@ -1,0 +1,8 @@
+feature,area,priority,original,clone,notes
+Legibilidad y borradores coherentes del flujo existente,usability,must,no,yes,"Refinamiento implementado en búsqueda y detalle, protección de edición no agregada; validación de campo pendiente."
+Respaldo y restauración verificables por el encargado,continuity,should,no,yes,"Respaldos, validación y restauración diferida con copia previa implementados y probados en SQLite aislada; piloto del encargado pendiente."
+Verificación documentada del ciclo operativo offline,offline,must,no,no,Jornada automatizada local validada: 20 ventas y 3 devoluciones; falta piloto humano y equipo real.
+Carga masiva revisada con duplicados y errores claros,catalog,should,no,yes,Manual/Excel/OCR conservados; duplicados y rollback probados; aceptación de fila revisada con precio de venta propio. No garantiza OCR perfecto.
+Impresión 58 mm y recuperación probadas con equipo real,printing,must,no,no,Vista previa existe; falta equipo y prueba física.
+Resumen operativo exportable validado con el dueño,reports,could,no,no,Ampliación por confirmar; no cierre de caja ni ganancia.
+Lotes y vencimientos solo tras confirmar necesidad,inventory,could,no,no,Hipótesis de baja evidencia; fuera del MVP hasta decisión explícita.

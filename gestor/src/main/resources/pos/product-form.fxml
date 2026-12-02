@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="pos.controller.ProductFormController" styleClass="content" maxWidth="600" prefWidth="480" prefHeight="600" minWidth="0" minHeight="0">
+    <top><VBox spacing="8" styleClass="product-editor-heading">
+        <Label fx:id="formTitle" text="Nuevo producto" styleClass="page-title"/>
+    </VBox></top>
+    <center><ScrollPane fitToWidth="true" styleClass="history-scroll" minHeight="0" minWidth="0">
+        <content><VBox spacing="14" styleClass="product-editor-fields" minWidth="0">
+            <VBox spacing="6"><Label fx:id="nameLabel" text="Nombre *" labelFor="${nameField}" styleClass="field-label"/><TextField fx:id="nameField" promptText="Ej. Yogur natural 1 litro"/></VBox>
+            <VBox spacing="6"><Label text="Categoría *" labelFor="${categoryComboBox}" styleClass="field-label"/><ComboBox fx:id="categoryComboBox" promptText="Selecciona una categoría" maxWidth="Infinity"/></VBox>
+            <VBox spacing="6"><Label text="Modalidad de venta *" labelFor="${saleUnitComboBox}" styleClass="field-label"/><ComboBox fx:id="saleUnitComboBox" maxWidth="Infinity"/></VBox>
+            <VBox spacing="6"><Label fx:id="priceLabel" text="Precio unitario (₲) *" labelFor="${priceField}" styleClass="field-label"/><TextField fx:id="priceField" promptText="Ej. 5000"/></VBox>
+            <VBox fx:id="initialStockBox" spacing="6"><Label fx:id="stockLabel" text="Stock inicial (unidades, opcional)" labelFor="${stockField}" styleClass="field-label"/><TextField fx:id="stockField" promptText="Vacío = sin registrar; 0 = no hay existencias"/><Label text="Cuenta solo las existencias actuales." wrapText="true" styleClass="field-help"/></VBox>
+            <Label fx:id="feedbackLabel" wrapText="true" styleClass="feedback-error" minHeight="36"/>
+        </VBox></content>
+    </ScrollPane></center>
+    <bottom><HBox spacing="10" alignment="CENTER_RIGHT" styleClass="product-editor-actions"><Button text="Cancelar" onAction="#cancel" styleClass="button-secondary"/><Button fx:id="saveButton" text="Crear producto" onAction="#save" defaultButton="true" styleClass="button-primary"/></HBox></bottom>
+</BorderPane>

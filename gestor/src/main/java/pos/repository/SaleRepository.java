@@ -37,6 +37,10 @@ public class SaleRepository {
     }
 
     public long createSale(List<SaleDetail> details, List<SalePayment> payments) {
+        return createSaleWithReceipt(details, payments).id();
+    }
+
+    public pos.model.SavedSale createSaleWithReceipt(List<SaleDetail> details, List<SalePayment> payments) {
         try (Connection connection = DatabaseManager.getConnection()) {
             connection.setAutoCommit(false);
 
@@ -49,9 +53,17 @@ public class SaleRepository {
                 long saleId = insertSale(connection, ticketNumber, total);
                 insertDetails(connection, saleId, details, lineTotals);
                 insertPayments(connection, saleId, payments);
+                for (SaleDetail detail : details) {
+                    var state=StockRepository.read(connection,detail.productId());
+                    if(state.amount()!=null) {
+                        long amount=detail.quantity()!=null?detail.quantity().longValue():detail.grams().longValue();
+                        StockRepository.write(connection,detail.productId(),state.unit(),-amount,Math.subtractExact(state.amount(),amount),
+                                "SALE","Venta " + ticketNumber,saleId,null);
+                    }
+                }
 
                 connection.commit();
-                return saleId;
+                return new pos.model.SavedSale(saleId, ticketNumber);
             } catch (ArithmeticException exception) {
                 connection.rollback();
                 throw new RepositoryException(
@@ -60,9 +72,8 @@ public class SaleRepository {
             } catch (SQLException exception) {
                 connection.rollback();
                 throw new RepositoryException("No se pudo guardar la venta", exception);
-            } finally {
-                connection.setAutoCommit(true);
             }
+            // This connection is closed here, so do not add an avoidable operation after commit.
         } catch (SQLException exception) {
             throw new RepositoryException("No se pudo acceder a la base de datos", exception);
         }

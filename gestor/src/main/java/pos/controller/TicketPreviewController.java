@@ -1,4 +1,4 @@
-package pos;
+package pos.controller;
 
 import java.io.IOException;
 import java.text.NumberFormat;
@@ -14,6 +14,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
+import pos.App;
 import pos.model.AppConfig;
 import pos.model.PaymentMethod;
 import pos.model.SaleHistory;
@@ -44,6 +45,11 @@ public class TicketPreviewController {
             new PrintService(new PrintAttemptRepository());
 
     private TicketData ticketData;
+    @FXML private Button returnButton;
+
+    public void setReturnToSale(boolean fromSale) {
+        returnButton.setText(fromSale ? "Nueva venta" : "Volver al historial");
+    }
 
     @FXML
     private VBox ticketPaper;
@@ -73,9 +79,14 @@ public class TicketPreviewController {
     @FXML
     public void initialize() {
         printButton.setDisable(true);
+        ticketPaper.sceneProperty().addListener((observable, previous, scene) -> {
+            if(scene!=null) scene.getRoot().setOnKeyPressed(event -> {
+                if(event.getCode()==javafx.scene.input.KeyCode.ESCAPE) {event.consume();closePreview();}
+            });
+        });
     }
 
-    void loadTicket(long saleId) {
+    public void loadTicket(long saleId) {
         try {
             ticketData = ticketService.loadTicket(saleId);
             AppConfig config = ticketData.config();
@@ -147,9 +158,9 @@ public class TicketPreviewController {
     @FXML
     private void closePreview() {
         try {
-            App.setRoot("history");
+            App.returnFromTicketPreview();
         } catch (IOException exception) {
-            showFeedback("No se pudo volver al historial.", true);
+            showFeedback("No se pudo volver a la pantalla anterior.", true);
         }
     }
 
@@ -174,7 +185,7 @@ public class TicketPreviewController {
 
             String amountText;
             if (line.saleUnit() == SaleUnit.UNIT) {
-                amountText = line.quantity() + " × " + formatMoney(line.appliedUnitPrice());
+                amountText = line.quantity()==1 ? "1 und." : line.quantity() + " × " + formatMoney(line.appliedUnitPrice());
             } else {
                 amountText = line.grams() + " g × "
                         + formatMoney(line.appliedPricePerKg()) + " / kg";
@@ -185,6 +196,7 @@ public class TicketPreviewController {
             Label amount = new Label(amountText);
             amount.getStyleClass().add("ticket-detail-text");
             amount.setWrapText(true);
+            amount.setMaxWidth(Double.MAX_VALUE);
             HBox.setHgrow(amount, javafx.scene.layout.Priority.ALWAYS);
             Label subtotal = new Label(formatMoney(line.lineTotal()));
             subtotal.getStyleClass().add("ticket-detail-text");

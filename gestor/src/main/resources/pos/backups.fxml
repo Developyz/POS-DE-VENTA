@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="pos.controller.BackupController" styleClass="app-shell">
+ <top><HBox styleClass="top-bar" alignment="CENTER_LEFT" spacing="12" prefHeight="64"><Label text="demo" styleClass="top-brand-icon"/><Region HBox.hgrow="ALWAYS"/><Button fx:id="backButton" text="Volver" onAction="#back" styleClass="nav-button"/></HBox></top>
+ <center><ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="history-scroll"><content><VBox spacing="18" styleClass="content" minWidth="0">
+  <Label text="Respaldos" styleClass="page-title"/>
+  <VBox styleClass="panel-card" spacing="10" minWidth="0"><Label text="Copia de seguridad" styleClass="panel-title"/><Label text="Copia los datos guardados del sistema." styleClass="body-text" wrapText="true" minHeight="-Infinity"/><Button fx:id="createButton" text="Guardar respaldo…" onAction="#createBackup" styleClass="button-primary" minWidth="-Infinity"/><Label fx:id="createStatus" styleClass="feedback-success" wrapText="true" minHeight="-Infinity"/></VBox>
+  <VBox styleClass="panel-card" spacing="10" minWidth="0"><Label text="Restaurar datos" styleClass="panel-title"/><Button fx:id="chooseButton" text="Elegir respaldo…" onAction="#chooseRestore" styleClass="button-secondary" minWidth="-Infinity"/>
+   <VBox fx:id="restoreDetails" spacing="10" visible="false" managed="false"><Label fx:id="restoreSummary" styleClass="field-label" wrapText="true" minHeight="-Infinity"/><Label text="Reemplazará los datos actuales. Antes guardaremos una copia de seguridad. Se aplicará al volver a abrir el sistema." wrapText="true" minHeight="-Infinity" styleClass="body-text"/><Button fx:id="restoreButton" text="Restaurar y cerrar" onAction="#restoreAndClose" styleClass="button-danger-outline" minWidth="-Infinity"/></VBox>
+   <Label fx:id="restoreStatus" wrapText="true" minHeight="-Infinity" styleClass="feedback-error"/>
+  </VBox><ProgressIndicator fx:id="progress" visible="false" managed="false" prefWidth="28" prefHeight="28" maxWidth="28" maxHeight="28"/>
+ </VBox></content></ScrollPane></center>
+</BorderPane>

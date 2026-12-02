@@ -1,0 +1,99 @@
+{
+  "request_patterns": [
+    "\\bneed\\b"
+  ],
+  "themes": [
+    {
+      "id": "costs",
+      "label": "Presupuesto y costos percibidos (no implica eliminar comisiones externas)",
+      "kind": "signal",
+      "patterns": [
+        "\\bcost\\b",
+        "subscriptions",
+        "processing fees",
+        "expensive"
+      ]
+    },
+    {
+      "id": "clarity",
+      "label": "Claridad y aprendizaje (mezcla de quejas, pedidos y elogios)",
+      "kind": "signal",
+      "patterns": [
+        "confusing",
+        "ease of use",
+        "easy to navigate",
+        "things get busy",
+        "complicated"
+      ]
+    },
+    {
+      "id": "offline",
+      "label": "Operación sin conexión (señales mixtas)",
+      "kind": "signal",
+      "patterns": [
+        "offline",
+        "internet connection",
+        "WiFi"
+      ]
+    },
+    {
+      "id": "entry",
+      "label": "Carga y organización manual de datos",
+      "kind": "request",
+      "patterns": [
+        "spreadsheets",
+        "price tags",
+        "inventory"
+      ]
+    },
+    {
+      "id": "reliability",
+      "label": "Bloqueos y cierres (incluye un caso histórico)",
+      "kind": "complaint",
+      "patterns": [
+        "blocked",
+        "crashing"
+      ]
+    },
+    {
+      "id": "printing",
+      "label": "Compatibilidad de impresión",
+      "kind": "complaint",
+      "patterns": [
+        "receipt printer"
+      ]
+    },
+    {
+      "id": "exports",
+      "label": "Integridad de caracteres al exportar",
+      "kind": "complaint",
+      "patterns": [
+        "special characters"
+      ]
+    },
+    {
+      "id": "regional",
+      "label": "Adecuación monetaria regional (no adoptar decimales extranjeros)",
+      "kind": "request",
+      "patterns": [
+        "decimal places"
+      ]
+    },
+    {
+      "id": "daily",
+      "label": "Resumen operativo del día",
+      "kind": "request",
+      "patterns": [
+        "total sales item count"
+      ]
+    },
+    {
+      "id": "expiry",
+      "label": "Vencimientos por lote (otro rubro, evidencia débil)",
+      "kind": "request",
+      "patterns": [
+        "expiry date"
+      ]
+    }
+  ]
+}

@@ -39,3 +39,10 @@ Entrega:
 - archivos creados o modificados
 - explicación breve de qué hace cada archivo
 - decisiones de diseño tomadas
+
+## Coherencia de controles
+
+Aplica a los controles creados o revisados la sección «Revisión obligatoria de botones y acciones» de [60-auditoria-usabilidad-interaccion.md](60-auditoria-usabilidad-interaccion.md#revisión-obligatoria-de-botones-y-acciones). Comprueba intención, jerarquía, disponibilidad, estados visuales, respuesta, teclado y tamaño. Registra como pendientes los estados que no se pudieron verificar. Esta referencia aplica la lista de controles; no convierte una tarea de implementación autorizada en una auditoría sin cambios.
+
+
+Antes de proponer o implementar cambios visuales o de mensajes, aplica también `.ai/prompts/80-claridad-visual-y-reduccion-texto.md`. Revisa la cantidad de texto visible y evita instrucciones repetidas; no ocultes información crítica para reducir densidad.

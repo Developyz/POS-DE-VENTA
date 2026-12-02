@@ -19,6 +19,16 @@ public class SaleService {
     public long createSale(
             List<SaleDetail> details,
             List<SalePayment> payments) {
+        return createSaleWithReceipt(details, payments).id();
+    }
+
+    public pos.model.SavedSale createSaleWithReceipt(List<SaleDetail> details, List<SalePayment> payments) {
+        validateSale(details,payments);
+        return repository.createSaleWithReceipt(details,payments);
+    }
+
+    /** Validates a checkout review without registering money or inventory movements. */
+    public void validateSale(List<SaleDetail> details, List<SalePayment> payments) {
         if (details == null || details.isEmpty()) {
             throw new ValidationException("La venta requiere al menos un producto");
         }
@@ -79,7 +89,7 @@ public class SaleService {
             throw new ValidationException("El total aplicado debe ser mayor que cero");
         }
 
-        return repository.createSale(details, payments);
+
     }
 
     public String findTicketNumber(long saleId) {

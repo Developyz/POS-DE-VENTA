@@ -15,15 +15,12 @@
 
 <BorderPane styleClass="app-shell" xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="pos.PrimaryController">
+            fx:controller="pos.controller.PrimaryController">
     <top>
         <HBox styleClass="top-bar" alignment="CENTER_LEFT" spacing="12" prefHeight="64">
             <Label styleClass="top-brand-icon" text="demo" />
             <Region HBox.hgrow="ALWAYS" />
-            <StackPane styleClass="notification-button">
-                <FontIcon iconLiteral="fas-bell" iconSize="18" styleClass="top-icon" />
-                <Label styleClass="notification-badge" text="3" StackPane.alignment="TOP_RIGHT" />
-            </StackPane>
+            <Button fx:id="notificationButton" styleClass="notification-button" onAction="#showNotifications" accessibleText="Estado del sistema" text="Estado"><graphic><FontIcon iconLiteral="fas-info-circle" iconSize="18" styleClass="top-icon" /></graphic></Button>
             <StackPane styleClass="avatar">
                 <FontIcon iconLiteral="fas-user" iconSize="20" styleClass="avatar-icon" />
             </StackPane>
@@ -35,7 +32,7 @@
     </top>
 
     <left>
-        <VBox styleClass="sidebar" prefWidth="242" spacing="8">
+        <VBox styleClass="sidebar" minWidth="200" prefWidth="200" maxWidth="200" spacing="8">
             <VBox styleClass="profile-area" alignment="CENTER" spacing="7">
                 <StackPane styleClass="profile-avatar">
                     <FontIcon iconLiteral="fas-user" iconSize="35" styleClass="profile-avatar-icon" />
@@ -66,14 +63,14 @@
                 <graphic><FontIcon iconLiteral="fas-history" iconSize="15" styleClass="nav-icon" /></graphic>
             </Button>
             <Region VBox.vgrow="ALWAYS" />
-            <Button styleClass="nav-button" text="Configuración" maxWidth="Infinity">
+            <Button styleClass="nav-button" text="Respaldos" maxWidth="Infinity" wrapText="true" onAction="#openBackups">
                 <graphic><FontIcon iconLiteral="fas-cog" iconSize="15" styleClass="nav-icon" /></graphic>
             </Button>
         </VBox>
     </left>
 
     <center>
-        <VBox styleClass="content" spacing="18">
+        <VBox styleClass="content" spacing="18" minWidth="0">
             <HBox alignment="CENTER_LEFT" spacing="8">
                 <Label styleClass="breadcrumb-active" text="Dashboard" />
                 <Label styleClass="breadcrumb" text=" / Panel general" />
@@ -93,49 +90,45 @@
                 </rowConstraints>
 
                 <VBox styleClass="metric-card, metric-blue" GridPane.columnIndex="0" GridPane.rowIndex="0">
-                    <Label styleClass="metric-value" text="12" />
+                    <Label fx:id="salesTodayLabel" styleClass="metric-value" text="?" />
                     <HBox alignment="CENTER_LEFT" spacing="8">
                         <Label styleClass="metric-title" text="Ventas hoy" HBox.hgrow="ALWAYS" />
                         <FontIcon iconLiteral="fas-cash-register" iconSize="21" styleClass="metric-icon" />
                     </HBox>
                 </VBox>
                 <VBox styleClass="metric-card, metric-green" GridPane.columnIndex="1" GridPane.rowIndex="0">
-                    <Label styleClass="metric-value" text="485.000" />
+                    <Label fx:id="revenueTodayLabel" styleClass="metric-value" text="?" />
                     <HBox alignment="CENTER_LEFT" spacing="8">
-                        <Label styleClass="metric-title" text="Ingresos PYG" HBox.hgrow="ALWAYS" />
+                        <Label styleClass="metric-title" text="Ventas de hoy (PYG)" HBox.hgrow="ALWAYS" />
                         <FontIcon iconLiteral="fas-coins" iconSize="21" styleClass="metric-icon" />
                     </HBox>
                 </VBox>
                 <VBox styleClass="metric-card, metric-red" GridPane.columnIndex="2" GridPane.rowIndex="0">
-                    <Label styleClass="metric-value" text="34" />
+                    <Label fx:id="activeProductsLabel" styleClass="metric-value" text="?" />
                     <HBox alignment="CENTER_LEFT" spacing="8">
-                        <Label styleClass="metric-title" text="Productos" HBox.hgrow="ALWAYS" />
+                        <Label styleClass="metric-title" text="Productos activos" HBox.hgrow="ALWAYS" />
                         <FontIcon iconLiteral="fas-box-open" iconSize="21" styleClass="metric-icon" />
                     </HBox>
                 </VBox>
                 <VBox styleClass="metric-card, metric-orange" GridPane.columnIndex="3" GridPane.rowIndex="0">
-                    <Label styleClass="metric-value" text="3" />
+                    <Label fx:id="refundsTodayLabel" styleClass="metric-value" text="?" />
                     <HBox alignment="CENTER_LEFT" spacing="8">
-                        <Label styleClass="metric-title" text="Devoluciones" HBox.hgrow="ALWAYS" />
+                        <Label styleClass="metric-title" text="Devoluciones hoy" HBox.hgrow="ALWAYS" />
                         <FontIcon iconLiteral="fas-undo" iconSize="21" styleClass="metric-icon" />
                     </HBox>
                 </VBox>
 
-                <Button styleClass="action-card, action-red" text="Nueva venta"
+                <Button maxWidth="Infinity" minWidth="0" wrapText="true" styleClass="action-card, action-red" text="Nueva venta"
                         onAction="#openNewSale" GridPane.columnIndex="0" GridPane.rowIndex="1">
                     <graphic><FontIcon iconLiteral="fas-cart-plus" iconSize="22" styleClass="action-icon" /></graphic>
                 </Button>
-                <Button styleClass="action-card, action-orange" text="Administrar productos"
+                <Button maxWidth="Infinity" minWidth="0" wrapText="true" styleClass="action-card, action-orange" text="Administrar productos"
                         onAction="#openProducts" GridPane.columnIndex="1" GridPane.rowIndex="1">
                     <graphic><FontIcon iconLiteral="fas-boxes" iconSize="22" styleClass="action-icon" /></graphic>
                 </Button>
-                <Button styleClass="action-card, action-cyan" text="Historial de ventas"
-                        onAction="#openHistory" GridPane.columnIndex="2" GridPane.rowIndex="1">
+                <Button maxWidth="Infinity" minWidth="0" wrapText="true" styleClass="action-card, action-cyan" text="Historial y devoluciones"
+                        onAction="#openHistory" GridPane.columnIndex="2" GridPane.columnSpan="2" GridPane.rowIndex="1">
                     <graphic><FontIcon iconLiteral="fas-receipt" iconSize="22" styleClass="action-icon" /></graphic>
-                </Button>
-                <Button styleClass="action-card, action-green" text="Devoluciones"
-                        onAction="#openHistory" GridPane.columnIndex="3" GridPane.rowIndex="1">
-                    <graphic><FontIcon iconLiteral="fas-undo" iconSize="22" styleClass="action-icon" /></graphic>
                 </Button>
             </GridPane>
 

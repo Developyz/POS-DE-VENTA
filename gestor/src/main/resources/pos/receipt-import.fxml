@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.shape.Rectangle?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="pos.controller.ReceiptImportController" styleClass="receipt-page" prefWidth="1180" prefHeight="700" minWidth="0" minHeight="0">
+    <top><VBox spacing="8" styleClass="receipt-page-heading">
+        <Label text="Revisar productos del ticket" styleClass="page-title"/>
+        <TitledPane fx:id="receiptHelpPane" text="Ayuda de lectura" expanded="false" animated="false" maxHeight="-Infinity" styleClass="context-help"><content><VBox spacing="8">
+            <Label text="Carga una foto JPG o PNG. Revisa nombres e importes y marca los productos que guardarás." wrapText="true"/>
+            <Label text="El ticket muestra costos de compra; el precio de venta lo defines tú. La lectura funciona sin Internet y no guarda automáticamente." wrapText="true"/>
+        </VBox></content></TitledPane>
+        <HBox fx:id="loadedActions" spacing="10" alignment="CENTER_LEFT" visible="false" managed="false">
+            <Button fx:id="chooseButton" text="Cambiar foto" onAction="#choosePhoto" styleClass="button-workflow"><graphic><FontIcon iconLiteral="fas-image" iconSize="14"/></graphic></Button>
+            <Label fx:id="fileLabel" text="" styleClass="field-help" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+        </HBox>
+    </VBox></top>
+    <center><StackPane minWidth="0" minHeight="0">
+        <VBox fx:id="loadingPane" spacing="18" alignment="CENTER" styleClass="receipt-loading" visible="false" managed="false">
+            <ProgressIndicator progress="-1" prefWidth="58" prefHeight="58" maxWidth="58" maxHeight="58"/>
+            <Label fx:id="loadingTitle" text="Cargando imagen" styleClass="receipt-welcome-title" wrapText="true"/>
+            <Label fx:id="loadingFileLabel" styleClass="receipt-loading-file" wrapText="true" maxWidth="480"/>
+            <Label fx:id="loadingDetail" text="Puedes cancelar sin perder la revisión anterior." wrapText="true" maxWidth="480" styleClass="receipt-welcome-copy"/>
+            <Button fx:id="cancelReadingButton" text="Cancelar lectura" onAction="#cancelReading" styleClass="button-secondary"/>
+        </VBox>
+        <ScrollPane fx:id="welcomePane" fitToWidth="true" fitToHeight="true" hbarPolicy="NEVER" minHeight="0" minWidth="0" styleClass="history-scroll"><content>
+        <VBox fx:id="welcomeBox" alignment="CENTER" spacing="16" styleClass="receipt-welcome">
+            <FontIcon iconLiteral="fas-receipt" iconSize="44" styleClass="receipt-welcome-icon"/>
+            <Label text="Carga un ticket" styleClass="receipt-welcome-title"/>
+            <Button fx:id="welcomeChooseButton" text="Elegir foto del ticket" onAction="#choosePhoto" styleClass="button-primary"><graphic><FontIcon iconLiteral="fas-image" iconSize="15"/></graphic></Button>
+            <Button fx:id="welcomeManualButton" text="Agregar producto manual" onAction="#addRow" styleClass="button-secondary"><graphic><FontIcon iconLiteral="fas-plus" iconSize="14"/></graphic></Button>
+            <Label text="Sin Internet · Sin guardado automático" wrapText="true" maxWidth="480" styleClass="field-help"/>
+        </VBox></content></ScrollPane>
+        <TabPane fx:id="workTabs" tabClosingPolicy="UNAVAILABLE" visible="false" managed="false" styleClass="receipt-tabs" minWidth="0" minHeight="0">
+            <tabs>
+                <Tab fx:id="reviewTab" text="Productos">
+                    <content><SplitPane fx:id="reviewSplit" dividerPositions="0.60" styleClass="receipt-review-split" minWidth="0" minHeight="0">
+                        <VBox styleClass="receipt-list-panel" spacing="10" minWidth="300" minHeight="0">
+                            <HBox spacing="8" alignment="CENTER_LEFT">
+                                <Label fx:id="draftCountLabel" text="Productos" styleClass="panel-title"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Button fx:id="addButton" text="Añadir fila" onAction="#addRow" styleClass="button-workflow"><graphic><FontIcon iconLiteral="fas-plus" iconSize="13"/></graphic></Button>
+                                <Button fx:id="removeButton" text="Quitar" onAction="#removeRow" disable="true" styleClass="button-secondary"/>
+                            </HBox>
+                            <TableView fx:id="draftTable" styleClass="product-table" VBox.vgrow="ALWAYS" minHeight="0" minWidth="0" editable="true">
+                                <placeholder><Label text="No hay productos detectados. Añade una fila o revisa la foto." wrapText="true"/></placeholder>
+                                <columns>
+                                    <TableColumn reorderable="false" fx:id="selectedColumn" text="Incluir" minWidth="52" prefWidth="52"/>
+                                    <TableColumn reorderable="false" fx:id="nameColumn" text="Producto" minWidth="130" prefWidth="210"/>
+                                    <TableColumn reorderable="false" fx:id="quantityColumn" text="Cant." minWidth="45" prefWidth="50"/>
+                                    <TableColumn reorderable="false" fx:id="costColumn" text="Costo/u. (₲)" minWidth="85" prefWidth="95"/>
+                                    <TableColumn reorderable="false" fx:id="totalColumn" text="Total compra (₲)" minWidth="85" prefWidth="95"/>
+                                    <TableColumn reorderable="false" fx:id="reviewColumn" text="Revisión" minWidth="105" prefWidth="115"/>
+                                </columns>
+                            </TableView>
+                        </VBox>
+                        <StackPane minWidth="290" minHeight="0">
+                            <VBox fx:id="editorPlaceholder" styleClass="receipt-editor-placeholder" alignment="CENTER" spacing="12">
+                                <FontIcon iconLiteral="fas-pen" iconSize="26" styleClass="receipt-welcome-icon"/>
+                                <Label text="Selecciona un producto" styleClass="panel-title"/>
+                            </VBox>
+                            <ScrollPane fx:id="editorScroll" fitToWidth="true" hbarPolicy="NEVER" minWidth="0" minHeight="0" styleClass="history-scroll" visible="false" managed="false">
+                                <content><VBox fx:id="editorBox" styleClass="receipt-editor-panel" spacing="10" minWidth="0">
+                                    <HBox spacing="8" alignment="CENTER_LEFT"><Label text="Datos del producto" styleClass="panel-title" wrapText="true" HBox.hgrow="ALWAYS" maxWidth="Infinity" minWidth="0"/><HBox spacing="6" alignment="CENTER_LEFT" minWidth="-Infinity"><CheckBox fx:id="includeEditor" styleClass="receipt-include-check" allowIndeterminate="false" accessibleText="Incluir este producto al guardar"/><Label fx:id="includeLabel" text="Incluir al guardar" labelFor="${includeEditor}" onMouseClicked="#toggleInclude" styleClass="field-label"/></HBox></HBox>
+                                    <VBox spacing="5"><Label text="Nombre del producto *" labelFor="${nameEditor}" styleClass="field-label"/><TextField fx:id="nameEditor" promptText="Escribe o corrige el nombre"/></VBox>
+                                    <VBox spacing="5"><Label text="Categoría *" labelFor="${categoryEditor}" styleClass="field-label"/><ComboBox fx:id="categoryEditor" promptText="Elige una categoría" maxWidth="Infinity"/></VBox>
+                                    <VBox spacing="5"><Label text="Modalidad de venta *" labelFor="${modeEditor}" styleClass="field-label"/><ComboBox fx:id="modeEditor" promptText="Por unidad o por peso" maxWidth="Infinity"/></VBox>
+                                    <VBox spacing="5"><Label text="Precio de venta (₲) *" labelFor="${salePriceEditor}" styleClass="field-label"/><TextField fx:id="salePriceEditor" promptText="Ej. 5000"/><Label fx:id="priceHelpLabel" text="El costo del ticket no es tu precio de venta." styleClass="field-help" wrapText="true"/></VBox>
+                                    <Label fx:id="editorStateLabel" styleClass="receipt-editor-state" wrapText="true"/>
+                                    <VBox fx:id="referenceBox" spacing="8"><Separator/>
+                                    <Label text="Referencia del ticket" styleClass="field-label"/>
+                                    <GridPane hgap="8" vgap="4"><columnConstraints><ColumnConstraints percentWidth="33"/><ColumnConstraints percentWidth="34"/><ColumnConstraints percentWidth="33"/></columnConstraints>
+                                        <Label text="Cantidad" styleClass="field-help"/><Label text="Costo/u. (₲)" GridPane.columnIndex="1" styleClass="field-help"/><Label text="Total (₲)" GridPane.columnIndex="2" styleClass="field-help"/>
+                                        <Label fx:id="purchaseQuantityLabel" GridPane.rowIndex="1" styleClass="field-label"/><Label fx:id="purchaseCostLabel" GridPane.rowIndex="1" GridPane.columnIndex="1" styleClass="field-label"/><Label fx:id="purchaseTotalLabel" GridPane.rowIndex="1" GridPane.columnIndex="2" styleClass="field-label"/>
+                                    </GridPane>
+                                    <Label fx:id="purchaseWarningLabel" text="" styleClass="feedback-error" wrapText="true" minHeight="-Infinity"/><TitledPane text="Línea original y observaciones" expanded="false" animated="false"><content><TextArea fx:id="sourceEditor" editable="false" wrapText="true" prefRowCount="3"/></content></TitledPane></VBox>
+                                </VBox></content>
+                            </ScrollPane>
+                        </StackPane>
+                    </SplitPane></content>
+                </Tab>
+                <Tab fx:id="photoTab" text="Foto y herramientas">
+                    <content><VBox spacing="10" styleClass="receipt-photo-panel" minHeight="0" minWidth="0">
+                        <FlowPane hgap="8" vgap="8" alignment="CENTER_LEFT">
+                            <Button fx:id="rotateButton" text="Girar y releer" onAction="#rotatePhoto" disable="true" styleClass="button-secondary"/>
+                            <Button fx:id="originalButton" text="Foto completa" onAction="#originalPhoto" disable="true" styleClass="button-secondary"/>
+                            <CheckBox fx:id="detectPaperCheckBox" text="Detectar papel" selected="true" onAction="#reloadPhoto"/>
+                            <Button fx:id="zoomInButton" onAction="#zoomIn" styleClass="button-secondary, button-icon-only" accessibleText="Acercar foto" disable="true"><graphic><FontIcon iconLiteral="fas-plus" iconSize="14"/></graphic><tooltip><Tooltip text="Acercar foto"/></tooltip></Button>
+                            <Button fx:id="zoomOutButton" onAction="#zoomOut" styleClass="button-secondary, button-icon-only" accessibleText="Alejar foto" disable="true"><graphic><FontIcon iconLiteral="fas-minus" iconSize="14"/></graphic><tooltip><Tooltip text="Alejar foto"/></tooltip></Button>
+                            <Button fx:id="cropButton" text="Leer selección" onAction="#cropPhoto" disable="true" styleClass="button-primary"/>
+                            <Button fx:id="photoManualButton" text="Añadir fila manual" onAction="#addRow" styleClass="button-secondary"/>
+                        </FlowPane>
+                        <Label fx:id="photoHintLabel" text="Arrastra sobre los productos y pulsa Leer selección." wrapText="true" styleClass="field-help"/>
+                        <ScrollPane VBox.vgrow="ALWAYS" minHeight="0" styleClass="history-scroll" pannable="false">
+                            <content><StackPane alignment="TOP_LEFT" maxWidth="-Infinity"><ImageView fx:id="receiptImage" fitWidth="440" preserveRatio="true" smooth="true"/><Rectangle fx:id="cropRectangle" styleClass="receipt-crop-selection" visible="false" managed="false" mouseTransparent="true"/></StackPane></content>
+                        </ScrollPane>
+                        <TitledPane text="Texto reconocido · opciones avanzadas" expanded="false" animated="false"><content><VBox spacing="8"><TextArea fx:id="recognizedText" prefRowCount="3" wrapText="true"/><Button fx:id="rebuildButton" text="Reinterpretar texto" onAction="#rebuildRows" disable="true" styleClass="button-secondary"/></VBox></content></TitledPane>
+                    </VBox></content>
+                </Tab>
+            </tabs>
+        </TabPane>
+    </StackPane></center>
+    <bottom><HBox fx:id="receiptFooter" spacing="16" alignment="CENTER_LEFT" styleClass="receipt-footer">
+        <VBox spacing="4" HBox.hgrow="ALWAYS" minWidth="0"><Label fx:id="statusCountsLabel" text="Sin productos seleccionados" styleClass="field-label"/><Label fx:id="statusLabel" text="" styleClass="field-help" wrapText="true" minHeight="-Infinity"/></VBox>
+        <Button fx:id="saveButton" text="Guardar productos" onAction="#saveProducts" disable="true" styleClass="button-primary" minWidth="190"/>
+    </HBox></bottom>
+</BorderPane>

@@ -25,7 +25,26 @@ public class ProductService {
 
     public Product createProduct(Product product) {
         validate(product, 0);
+        if (product.stockAmount() != null && product.stockAmount() < 0) throw new ValidationException("El stock inicial no puede ser negativo");
+        validateDuplicate(product, 0);
         return repository.create(normalize(product));
+    }
+
+    public void validateNewProduct(Product product) {
+        validate(product, 0);
+    }
+
+    public int importProducts(List<Product> products) {
+        if (products == null || products.isEmpty() || products.size() > 5000) {
+            throw new ValidationException("El lote debe tener entre 1 y 5000 productos");
+        }
+        for (Product product : products) {
+            validate(product, 0);
+            if (product.id() != 0 || !product.active() || product.stockAmount() != null) {
+                throw new ValidationException("La importacion solo crea productos activos nuevos");
+            }
+        }
+        return repository.createAllAtomic(products.stream().map(this::normalize).toList());
     }
 
     public void updateProduct(Product product) {
@@ -35,7 +54,12 @@ public class ProductService {
         if (product.id() <= 0 || repository.findById(product.id()) == null) {
             throw new ValidationException("El producto ya no existe");
         }
+        Product current = repository.findById(product.id());
+        if (current.stockAmount() != null && current.saleUnit() != product.saleUnit()) {
+            throw new ValidationException("Un producto con stock registrado debe conservar su modalidad. Crea otro producto para venderlo de otra forma.");
+        }
         validate(product, product.id());
+        validateDuplicate(product, product.id());
         repository.update(normalize(product));
     }
 
@@ -56,21 +80,7 @@ public class ProductService {
     }
 
     private void validate(Product product, long existingProductId) {
-        if (product == null) {
-            throw new ValidationException("Los datos del producto son obligatorios");
-        }
-        if (product.name() == null || product.name().trim().isEmpty()) {
-            throw new ValidationException("El nombre del producto es obligatorio");
-        }
-        if (product.name().trim().length() > 100) {
-            throw new ValidationException("El nombre no puede superar 100 caracteres");
-        }
-        if (product.categoryId() <= 0) {
-            throw new ValidationException("Debe seleccionar una categoría");
-        }
-        if (product.saleUnit() == null) {
-            throw new ValidationException("Debe seleccionar la modalidad de venta");
-        }
+        ProductRules.validateFields(product);
 
         Product current = existingProductId > 0
                 ? repository.findById(existingProductId)
@@ -82,30 +92,13 @@ public class ProductService {
             throw new ValidationException("Debe seleccionar una categoría activa");
         }
 
-        if (product.saleUnit() == SaleUnit.UNIT) {
-            validatePrice(product.unitPrice(), "El precio unitario");
-            if (product.pricePerKg() != null) {
-                throw new ValidationException(
-                        "Un producto por unidad no puede tener precio por kilogramo");
-            }
-        } else {
-            validatePrice(product.pricePerKg(), "El precio por kilogramo");
-            if (product.unitPrice() != null) {
-                throw new ValidationException(
-                        "Un producto por peso no puede tener precio unitario");
-            }
-        }
     }
 
-    private void validatePrice(BigDecimal price, String label) {
-        if (price == null || price.signum() <= 0) {
-            throw new ValidationException(label + " debe ser mayor que cero");
-        }
-        try {
-            price.longValueExact();
-        } catch (ArithmeticException exception) {
-            throw new ValidationException(label + " debe expresarse en guaraníes enteros");
-        }
+    private void validateDuplicate(Product product, long existingProductId) {
+        boolean duplicate = repository.findByName("", false).stream().anyMatch(existing ->
+                existing.id() != existingProductId && pos.model.ProductIdentity.key(existing).equals(pos.model.ProductIdentity.key(product)));
+        if (duplicate) { throw new ValidationException("Ya existe este producto en la misma categoría y modalidad. Revisa el catálogo, incluyendo los inactivos."); }
+
     }
 
     private Product normalize(Product product) {
@@ -116,6 +109,6 @@ public class ProductService {
                 product.saleUnit(),
                 product.saleUnit() == SaleUnit.UNIT ? product.unitPrice() : null,
                 product.saleUnit() == SaleUnit.WEIGHT ? product.pricePerKg() : null,
-                product.active());
+                product.active(), product.stockAmount());
     }
 }

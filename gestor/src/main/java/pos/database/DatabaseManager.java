@@ -13,12 +13,29 @@ public final class DatabaseManager {
     private static final String DATABASE_NAME = "pos_tienda.db";
     private static final String APP_DIRECTORY_NAME = "demo";
     private static String jdbcUrl;
+    private static java.nio.channels.FileChannel processLockChannel;
+    private static java.nio.channels.FileLock processLock;
+    private static String recoveryNotice;
+    public static synchronized String takeRecoveryNotice() {String value=recoveryNotice;recoveryNotice=null;return value;}
+    private static void lockDatabase(Path file) {
+        if(processLock!=null && processLock.isValid()) return;
+        try {
+            processLockChannel=java.nio.channels.FileChannel.open(file.resolveSibling("pos.lock"),java.nio.file.StandardOpenOption.CREATE,java.nio.file.StandardOpenOption.WRITE);
+            processLock=processLockChannel.tryLock();
+            if(processLock==null) {processLockChannel.close();throw new IllegalStateException("El sistema ya está abierto. Cierra la otra instancia antes de continuar.");}
+        } catch(java.io.IOException|java.nio.channels.OverlappingFileLockException e) {throw new IllegalStateException("No se pudo obtener acceso exclusivo a los datos del POS.",e);}
+    }
 
     private DatabaseManager() {
     }
 
     public static synchronized void initialize() {
-        jdbcUrl = "jdbc:sqlite:" + databasePath();
+        Path database=databasePath();
+        if(jdbcUrl==null) {
+            lockDatabase(database);
+            recoveryNotice=new pos.repository.BackupRepository(database).applyPendingRestore();
+        }
+        jdbcUrl = "jdbc:sqlite:" + database;
         Flyway.configure()
                 .dataSource(jdbcUrl, null, null)
                 .locations("classpath:db/migration")

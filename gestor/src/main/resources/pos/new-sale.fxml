@@ -5,9 +5,13 @@
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.Tooltip?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
@@ -17,7 +21,7 @@
 
 <BorderPane styleClass="app-shell" xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="pos.NewSaleController">
+            fx:controller="pos.controller.NewSaleController">
     <top>
         <HBox styleClass="top-bar" alignment="CENTER_LEFT" spacing="12" prefHeight="64">
             <Label styleClass="top-brand-icon" text="demo" />
@@ -33,7 +37,7 @@
     </top>
 
     <left>
-        <VBox styleClass="sidebar" prefWidth="242" spacing="8">
+        <VBox styleClass="sidebar" minWidth="200" prefWidth="200" maxWidth="200" spacing="8">
             <VBox styleClass="profile-area" alignment="CENTER" spacing="7">
                 <StackPane styleClass="profile-avatar">
                     <FontIcon iconLiteral="fas-user" iconSize="35" styleClass="profile-avatar-icon" />
@@ -62,62 +66,77 @@
                 <graphic><FontIcon iconLiteral="fas-history" iconSize="15" styleClass="nav-icon" /></graphic>
             </Button>
             <Region VBox.vgrow="ALWAYS" />
-            <Button styleClass="nav-button" text="Configuración" maxWidth="Infinity">
+            <Button styleClass="nav-button" text="Respaldos" maxWidth="Infinity" wrapText="true" onAction="#openBackups">
                 <graphic><FontIcon iconLiteral="fas-cog" iconSize="15" styleClass="nav-icon" /></graphic>
             </Button>
         </VBox>
     </left>
 
     <center>
-        <VBox styleClass="content sale-content" spacing="14">
+        <VBox styleClass="content, sale-content" spacing="14" minWidth="0">
             <HBox alignment="CENTER_LEFT" spacing="8">
                 <Label styleClass="breadcrumb-active" text="Nueva venta" />
                 <Label styleClass="breadcrumb" text=" / Punto de venta" />
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button fx:id="lastTicketButton" text="Último ticket" accessibleText="Ver o imprimir el último ticket" onAction="#openLastTicket" styleClass="button-secondary" visible="false" managed="false"/>
             </HBox>
             <HBox alignment="CENTER_LEFT" spacing="12">
                 <VBox spacing="4">
                     <Label styleClass="page-title" text="Nueva venta" />
-                    <Label styleClass="page-subtitle"
-                           text="Busca productos, completa el carrito y registra el cobro." />
+
                 </VBox>
                 <Region HBox.hgrow="ALWAYS" />
-                <Label fx:id="saleDateLabel" styleClass="sale-date-label" />
+                <Label fx:id="saleDateLabel" styleClass="sale-date-label" wrapText="true" maxWidth="180" />
             </HBox>
 
-            <HBox spacing="14" VBox.vgrow="ALWAYS">
-                <VBox styleClass="panel-card sale-products-panel" spacing="10"
+            <GridPane hgap="14" minHeight="0" VBox.vgrow="ALWAYS"><columnConstraints><ColumnConstraints percentWidth="53" minWidth="0"/><ColumnConstraints percentWidth="47" minWidth="0"/></columnConstraints>
+                <VBox styleClass="panel-card, sale-products-panel" spacing="10"
                       HBox.hgrow="ALWAYS">
                     <HBox alignment="CENTER_LEFT" spacing="8">
                         <FontIcon iconLiteral="fas-search" iconSize="15" styleClass="form-heading-icon" />
                         <Label styleClass="panel-title" text="Buscar productos" />
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button fx:id="saleHelpButton" text="Atajos" onAction="#toggleKeyboardHelp" styleClass="button-secondary"><graphic><FontIcon iconLiteral="fas-keyboard" iconSize="14" styleClass="form-heading-icon"/></graphic><tooltip><Tooltip text="Mostrar u ocultar atajos de teclado"/></tooltip></Button>
                     </HBox>
-                    <TextField fx:id="productSearchField" promptText="Escribe el nombre del producto..."
+                    <TextField fx:id="productSearchField" accessibleText="Buscar productos para la venta" promptText="Escribe el nombre del producto..."
                                styleClass="search-field" />
-                    <TableView fx:id="availableProductsTable" styleClass="product-table"
+                    <VBox fx:id="keyboardHelpLabel" VBox.vgrow="ALWAYS" spacing="7" minHeight="-Infinity" maxWidth="Infinity" styleClass="optional-keyboard-help" visible="false" managed="false">
+                        <HBox spacing="12" alignment="CENTER_LEFT"><Label text="Ctrl + F" minWidth="138" styleClass="shortcut-key"/><Label text="Buscar producto" wrapText="true" minHeight="-Infinity" maxWidth="Infinity" HBox.hgrow="ALWAYS"/></HBox>
+                        <HBox spacing="12" alignment="CENTER_LEFT"><Label text="↑ / ↓ · Enter" minWidth="138" styleClass="shortcut-key"/><Label text="Elegir producto" wrapText="true" minHeight="-Infinity" maxWidth="Infinity" HBox.hgrow="ALWAYS"/></HBox>
+                        <HBox spacing="12" alignment="CENTER_LEFT"><Label text="Enter en cantidad" minWidth="138" styleClass="shortcut-key"/><Label text="Agregar al carrito" wrapText="true" minHeight="-Infinity" maxWidth="Infinity" HBox.hgrow="ALWAYS"/></HBox>
+                        <HBox spacing="12" alignment="CENTER_LEFT"><Label text="F4" minWidth="138" styleClass="shortcut-key"/><Label text="Ir al cobro" wrapText="true" minHeight="-Infinity" maxWidth="Infinity" HBox.hgrow="ALWAYS"/></HBox>
+                        <HBox spacing="12" alignment="CENTER_LEFT"><Label text="Enter en cobro" minWidth="138" styleClass="shortcut-key"/><Label text="Revisar; otro Enter confirma" wrapText="true" minHeight="-Infinity" maxWidth="Infinity" HBox.hgrow="ALWAYS"/></HBox>
+                        <HBox spacing="12" alignment="CENTER_LEFT"><Label text="Esc" minWidth="138" styleClass="shortcut-key"/><Label text="Volver a corregir" wrapText="true" minHeight="-Infinity" maxWidth="Infinity" HBox.hgrow="ALWAYS"/></HBox>
+                        <HBox spacing="12" alignment="CENTER_LEFT"><Label text="Enter en carrito" minWidth="138" styleClass="shortcut-key"/><Label text="Editar cantidad; Esc cierra" wrapText="true" minHeight="-Infinity" maxWidth="Infinity" HBox.hgrow="ALWAYS"/></HBox>
+                    </VBox>
+                    <TableView fx:id="availableProductsTable" styleClass="product-table, available-products-table"
                                VBox.vgrow="ALWAYS">
                         <placeholder>
-                            <Label text="No se encontraron productos activos." />
+                            <Label fx:id="productSearchPlaceholder" text="No se encontraron productos activos." wrapText="true"/>
                         </placeholder>
                         <columns>
-                            <TableColumn fx:id="availableNameColumn" text="Producto" prefWidth="180" />
-                            <TableColumn fx:id="availableCategoryColumn" text="Categoría" prefWidth="120" />
-                            <TableColumn fx:id="availablePriceColumn" text="Precio" prefWidth="150" />
+                            <TableColumn reorderable="false" fx:id="availableNameColumn" text="Producto" prefWidth="180" />
+                            <TableColumn reorderable="false" fx:id="availableCategoryColumn" text="Categoría" prefWidth="120" />
+                            <TableColumn reorderable="false" fx:id="availableStockColumn" text="Disponible" prefWidth="100" minWidth="85"/>
+                            <TableColumn reorderable="false" fx:id="availablePriceColumn" text="Precio" prefWidth="150" />
                         </columns>
                     </TableView>
+                    <Label fx:id="selectedProductLabel" wrapText="true" minHeight="-Infinity" styleClass="selected-product-label" visible="false" managed="false"/>
                     <HBox styleClass="entry-row" alignment="CENTER_LEFT" spacing="8">
-                        <VBox spacing="4" HBox.hgrow="ALWAYS">
+                        <VBox spacing="4" minWidth="0" HBox.hgrow="ALWAYS">
                             <Label fx:id="entryAmountLabel" styleClass="field-label"
-                                   text="Cantidad *" />
-                            <TextField fx:id="entryAmountField" promptText="Ej. 1" />
+                                   text="Cantidad *"  labelFor="${entryAmountField}"/>
+                            <TextField fx:id="entryAmountField" onAction="#addSelectedProduct" promptText="Ej. 1" />
                         </VBox>
                         <Button text="Agregar" styleClass="button-primary"
                                 onAction="#addSelectedProduct">
                             <graphic><FontIcon iconLiteral="fas-plus" iconSize="13" styleClass="button-icon" /></graphic>
                         </Button>
                     </HBox>
+                    <Label fx:id="entryFeedbackLabel" styleClass="feedback-error" wrapText="true" visible="false" managed="false"/>
                 </VBox>
 
-                <VBox styleClass="panel-card sale-cart-panel" spacing="10" prefWidth="400">
+                <VBox styleClass="panel-card, sale-cart-panel" spacing="10" minWidth="0" minHeight="0" GridPane.columnIndex="1" GridPane.vgrow="ALWAYS"><ScrollPane fx:id="saleWorkPane" fitToWidth="true" hbarPolicy="NEVER" styleClass="history-scroll" minWidth="0" minHeight="0" VBox.vgrow="ALWAYS"><content><VBox spacing="6" minWidth="0">
                     <HBox alignment="CENTER_LEFT" spacing="8">
                         <FontIcon iconLiteral="fas-shopping-basket" iconSize="17" styleClass="form-heading-icon" />
                         <Label styleClass="panel-title" text="Carrito" />
@@ -126,32 +145,27 @@
                         <Button text="Vaciar" styleClass="button-secondary"
                                 onAction="#clearCart" />
                     </HBox>
-                    <TableView fx:id="cartTable" styleClass="product-table cart-table"
-                               VBox.vgrow="ALWAYS">
+                    <TableView fx:id="cartTable" styleClass="product-table, cart-table" prefHeight="190" minHeight="100" maxHeight="220">
                         <placeholder>
                             <Label text="Agrega productos para comenzar la venta." />
                         </placeholder>
                         <columns>
-                            <TableColumn fx:id="cartNameColumn" text="Producto" prefWidth="126" />
-                            <TableColumn fx:id="cartQuantityColumn" text="Cant./peso" prefWidth="82" />
-                            <TableColumn fx:id="cartUnitPriceColumn" text="Precio" prefWidth="82" />
-                            <TableColumn fx:id="cartSubtotalColumn" text="Subtotal" prefWidth="88" />
+                            <TableColumn reorderable="false" fx:id="cartNameColumn" text="Producto" prefWidth="240" />
+                            <TableColumn reorderable="false" fx:id="cartQuantityColumn" text="Cant./peso" prefWidth="82" visible="false" />
+                            <TableColumn reorderable="false" fx:id="cartUnitPriceColumn" text="Precio" prefWidth="82" visible="false" />
+                            <TableColumn reorderable="false" fx:id="cartSubtotalColumn" text="Subtotal" prefWidth="100" />
                         </columns>
                     </TableView>
-                    <HBox styleClass="cart-edit-row" alignment="CENTER_LEFT" spacing="7">
-                        <TextField fx:id="cartEditAmountField" promptText="Cantidad / gramos"
-                                   prefWidth="130" />
-                        <Button text="Actualizar" styleClass="button-secondary"
+                    <HBox fx:id="cartEditRow" visible="false" managed="false" styleClass="cart-edit-row" alignment="CENTER_LEFT" spacing="7">
+                        <TextField fx:id="cartEditAmountField" accessibleText="Cantidad o gramos de la línea seleccionada" onAction="#updateSelectedLine" promptText="Cantidad / gramos"
+                                   prefWidth="110" minWidth="65" />
+                        <Button fx:id="updateCartLineButton" text="Actualizar" styleClass="button-secondary"
                                 onAction="#updateSelectedLine" />
-                        <Button text="Quitar" styleClass="button-danger-outline"
+                        <Button fx:id="removeCartLineButton" text="Quitar" styleClass="button-danger-outline"
                                 onAction="#removeSelectedLine" />
                     </HBox>
 
-                    <HBox styleClass="sale-total-row" alignment="CENTER_LEFT">
-                        <Label text="TOTAL" styleClass="sale-total-caption" />
-                        <Region HBox.hgrow="ALWAYS" />
-                        <Label fx:id="totalLabel" text="0 ₲" styleClass="sale-total-value" />
-                    </HBox>
+
 
                     <Separator />
                     <HBox alignment="CENTER_LEFT" spacing="8">
@@ -160,47 +174,72 @@
                     </HBox>
 
                     <HBox spacing="8">
-                        <VBox spacing="4" HBox.hgrow="ALWAYS">
-                            <Label styleClass="field-label" text="Medio de pago" />
+                        <VBox spacing="4" minWidth="0" HBox.hgrow="ALWAYS">
+                            <Label styleClass="field-label" text="Medio de pago"  labelFor="${primaryPaymentMethod}"/>
                             <ComboBox fx:id="primaryPaymentMethod" maxWidth="Infinity" />
                         </VBox>
-                        <VBox fx:id="primaryCashBox" spacing="4" HBox.hgrow="ALWAYS">
-                            <Label styleClass="field-label" text="Efectivo recibido (₲)" />
+                        <VBox fx:id="primaryCashBox" spacing="4" minWidth="0" HBox.hgrow="ALWAYS">
+                            <Label styleClass="field-label" text="Recibido (₲) *"  labelFor="${primaryTenderedField}"/>
                             <TextField fx:id="primaryTenderedField" promptText="Importe recibido" />
                         </VBox>
                     </HBox>
-                    <Label fx:id="primaryPaymentSummary" styleClass="payment-summary"
-                           wrapText="true" />
+                    <Label fx:id="primaryPaymentSummary" styleClass="payment-summary" wrapText="true" visible="false" managed="false"/>
                     <CheckBox fx:id="splitPaymentCheckBox"
-                              text="Dividir entre dos medios de pago"
+                              text="Pago dividido"
                               styleClass="inactive-filter" />
                     <VBox fx:id="secondaryPaymentBox" spacing="8" visible="false" managed="false">
                         <HBox spacing="8">
-                            <VBox spacing="4" HBox.hgrow="ALWAYS">
-                                <Label styleClass="field-label" text="Segundo medio" />
+                            <VBox spacing="4" minWidth="0" HBox.hgrow="ALWAYS">
+                                <Label styleClass="field-label" text="Segundo medio"  labelFor="${secondaryPaymentMethod}"/>
                                 <ComboBox fx:id="secondaryPaymentMethod" maxWidth="Infinity" />
                             </VBox>
-                            <VBox spacing="4" HBox.hgrow="ALWAYS">
-                                <Label styleClass="field-label" text="Importe aplicado (₲)" />
+                            <VBox spacing="4" minWidth="0" HBox.hgrow="ALWAYS">
+                                <Label styleClass="field-label" text="Importe aplicado (₲)"  labelFor="${secondaryAmountField}"/>
                                 <TextField fx:id="secondaryAmountField" promptText="Ej. 10000" />
                             </VBox>
                         </HBox>
                         <VBox fx:id="secondaryCashBox" spacing="4" visible="false" managed="false">
-                            <Label styleClass="field-label" text="Efectivo recibido (₲)" />
+                            <Label styleClass="field-label" text="Recibido (₲) *"  labelFor="${secondaryTenderedField}"/>
                             <TextField fx:id="secondaryTenderedField" promptText="Importe recibido" />
                         </VBox>
-                        <Label fx:id="secondaryPaymentSummary" styleClass="payment-summary"
-                               wrapText="true" />
+
                     </VBox>
 
-                    <Label fx:id="feedbackLabel" styleClass="feedback-label" wrapText="true" />
-                    <Button fx:id="completeSaleButton" text="Confirmar y guardar venta"
+                    <Label fx:id="stockWarningLabel" wrapText="true" styleClass="stock-warning" visible="false" managed="false" minHeight="-Infinity"/>
+                    <Label fx:id="feedbackLabel" styleClass="feedback-label" wrapText="true" visible="false" managed="false"/>
+
+                </VBox></content></ScrollPane>
+
+<ScrollPane fx:id="checkoutReviewPane" visible="false" managed="false" fitToWidth="true" hbarPolicy="NEVER" minHeight="0" minWidth="0" VBox.vgrow="ALWAYS" styleClass="history-scroll" focusTraversable="true" accessibleText="Revisión del cobro. Enter confirma. Escape permite corregir."><content>
+    <VBox spacing="12" styleClass="checkout-review" minWidth="0">
+        <HBox spacing="8" alignment="CENTER_LEFT"><FontIcon iconLiteral="fas-clipboard-check" iconSize="20"/><Label text="Revisar cobro" styleClass="panel-title"/></HBox>
+        <TableView fx:id="reviewTable" prefHeight="150" minHeight="100" styleClass="product-table"><columns>
+            <TableColumn reorderable="false" fx:id="reviewProductColumn" text="Producto" prefWidth="210"/>
+            <TableColumn reorderable="false" fx:id="reviewAmountColumn" text="Cantidad" prefWidth="75"/>
+            <TableColumn reorderable="false" fx:id="reviewSubtotalColumn" text="Importe" prefWidth="100"/>
+        </columns></TableView>
+        <Label fx:id="reviewPaymentsLabel" wrapText="true" styleClass="checkout-payment-details"/>
+        <Label fx:id="reviewStockLabel" wrapText="true" styleClass="stock-warning" visible="false" managed="false"/>
+        <Button text="Corregir cobro (Esc)" onAction="#cancelCheckoutReview" styleClass="button-secondary"/>
+    </VBox>
+</content></ScrollPane>
+<Label fx:id="checkoutHintLabel" wrapText="true" styleClass="checkout-hint" visible="false" managed="false" minHeight="-Infinity"/>
+<VBox fx:id="changeBox" spacing="3" styleClass="change-display" visible="false" managed="false" minHeight="-Infinity" focusTraversable="true" accessibleText="Resultado del efectivo recibido">
+    <HBox alignment="CENTER_LEFT" spacing="8"><Label fx:id="changeCaption" text="Vuelto a entregar" styleClass="change-caption"/><Region HBox.hgrow="ALWAYS"/><Label fx:id="changeAmountLabel" text="—" styleClass="change-amount"/></HBox>
+</VBox>
+<HBox styleClass="sale-total-row" alignment="CENTER_LEFT" minHeight="-Infinity">
+                        <Label text="TOTAL" styleClass="sale-total-caption" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Label fx:id="totalLabel" text="0 ₲" styleClass="sale-total-value" />
+                    </HBox>
+<Button fx:id="completeSaleButton" text="Revisar cobro" accessibleText="Revisar el pago antes de confirmar la venta" minHeight="52" prefHeight="52" maxHeight="52"
                             styleClass="button-primary, complete-sale-button"
-                            onAction="#completeSale" maxWidth="Infinity">
-                        <graphic><FontIcon iconLiteral="fas-check" iconSize="15" styleClass="button-icon" /></graphic>
+                            onAction="#reviewOrComplete" maxWidth="Infinity">
+                        <graphic><FontIcon iconLiteral="fas-check" iconSize="18" styleClass="button-icon" /></graphic>
+                        <tooltip><Tooltip text="Registra el cobro y guarda esta venta. Después podrás imprimir el ticket."/></tooltip>
                     </Button>
-                </VBox>
-            </HBox>
+</VBox>
+            </GridPane>
         </VBox>
     </center>
 </BorderPane>

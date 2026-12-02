@@ -73,3 +73,13 @@ Usar `prompts/30-package-app.md`.
 ### 5. Revisión y refactor
 
 Usar `prompts/40-refactor-and-review.md`.
+
+
+### 6. Usabilidad y atención rápida
+
+Usar [60-auditoria-usabilidad-interaccion.md](prompts/60-auditoria-usabilidad-interaccion.md) para revisar coherencia y [70-optimizacion-ventas-teclado.md](prompts/70-optimizacion-ventas-teclado.md) para agilizar ventas con teclado, reducir clics y proteger el cobro. El prompt 70 es reutilizable: toma moneda, medios de pago, stock y atajos del contexto de cada proyecto.
+
+
+### 7. Claridad visual obligatoria
+
+Antes de cualquier trabajo de diseño o mensajes, leer [80-claridad-visual-y-reduccion-texto.md](prompts/80-claridad-visual-y-reduccion-texto.md). Complementa al prompt 60: evita saturación, párrafos persistentes y duplicaciones; conserva datos y advertencias necesarios. Está previsto para reutilizarlo en otros proyectos.

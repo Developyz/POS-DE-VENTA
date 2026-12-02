@@ -1,0 +1,70 @@
+/* Isolated notice system; no application-wide selectors or behavior changes. */
+.app-dialog {
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 13px;
+    -fx-background: white;
+    -fx-background-color: white;
+    -fx-text-background-color: #344554;
+    -fx-accent: #246b9f;
+    -fx-focus-color: #246b9f;
+    -fx-faint-focus-color: rgba(36,107,159,0.18);
+    -fx-border-color: -fx-accent #d8e2eb #d8e2eb #d8e2eb;
+    -fx-border-width: 3 1 1 1;
+    -fx-padding: 0;
+}
+.app-dialog.app-dialog-error { -fx-accent: #b33b35; -fx-focus-color: #b33b35; }
+.app-dialog.app-dialog-warning { -fx-accent: #946000; -fx-focus-color: #946000; }
+.app-dialog.app-dialog-information, .app-dialog.app-dialog-confirmation, .app-dialog.app-dialog-none { -fx-accent: #246b9f; }
+/* Opt-in only for notices whose success meaning is established by the caller. */
+.app-dialog.app-dialog-success { -fx-accent: #23764e; -fx-focus-color: #23764e; }
+.app-dialog .label { -fx-text-fill: #344554; -fx-font-size: 13px; }
+.app-dialog > .header-panel {
+    -fx-background-color: #f2f6fa;
+    -fx-border-color: transparent transparent #dce5ec transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 18 22;
+}
+.app-dialog > .header-panel .label {
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #203e57;
+    -fx-wrap-text: true;
+}
+.app-dialog > .content { -fx-padding: 18 22 20 22; }
+.app-dialog > .content.label { -fx-wrap-text: true; -fx-text-fill: #344554; }
+.app-dialog:no-header > .graphic-container { -fx-padding: 20 0 0 22; }
+.app-dialog:header .header-panel .graphic-container { -fx-padding: 0 0 0 14; }
+.app-dialog .field-label { -fx-font-weight: bold; -fx-text-fill: #526170; }
+.app-dialog .body-text { -fx-text-fill: #263746; -fx-font-size: 13px; }
+.app-dialog > .button-bar { -fx-padding: 14 22 20 22; }
+.app-dialog > .button-bar > .container { -fx-spacing: 10; }
+.app-dialog .app-dialog-action {
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-min-height: 38;
+    -fx-padding: 9 16;
+    -fx-background-radius: 7;
+    -fx-border-radius: 7;
+    -fx-border-width: 1;
+    -fx-background-insets: 0;
+    -fx-cursor: hand;
+}
+.app-dialog .app-dialog-primary {
+    -fx-background-color: -fx-accent;
+    -fx-border-color: derive(-fx-accent,-12%);
+    -fx-text-fill: white;
+}
+.app-dialog .app-dialog-primary:hover { -fx-background-color: derive(-fx-accent,-12%); }
+.app-dialog .app-dialog-primary:pressed { -fx-background-color: derive(-fx-accent,-22%); }
+.app-dialog .app-dialog-secondary {
+    -fx-background-color: white;
+    -fx-border-color: #809bb1;
+    -fx-text-fill: #294f6d;
+}
+.app-dialog .app-dialog-secondary:hover { -fx-background-color: #e8f1f8; }
+.app-dialog .app-dialog-secondary:pressed { -fx-background-color: #d3e4f1; }
+.app-dialog .app-dialog-action:focused { -fx-effect: dropshadow(gaussian,rgba(36,107,159,0.38),4,0.45,0,0); }
+.app-dialog .app-dialog-action:disabled { -fx-opacity: 1; -fx-background-color: #e8edf2; -fx-border-color: #cad4de; -fx-text-fill: #718292; -fx-effect: null; }
+/* Explicit destructive decisions; callers supply meaning, never inferred from text. */
+.app-dialog.app-dialog-destructive { -fx-accent: #b33b35; -fx-focus-color: #b33b35; -fx-faint-focus-color: rgba(179,59,53,0.18); }

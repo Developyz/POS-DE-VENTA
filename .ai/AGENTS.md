@@ -254,3 +254,8 @@ Cuando generes código:
 * no dejar partes críticas incompletas
 * si faltan datos importantes, preguntar únicamente lo necesario
 * generar código listo para producción
+
+
+## Revisión obligatoria antes de cambios visuales
+
+Antes de crear o modificar FXML, CSS, composición visual o mensajes de una pantalla, leer [80-claridad-visual-y-reduccion-texto.md](prompts/80-claridad-visual-y-reduccion-texto.md), además de las reglas de usabilidad aplicables. Esta lectura también se exige para cambios pequeños: evaluar texto acumulado y duplicación en el contexto completo. Mantener las advertencias y datos esenciales; mover la ayuda opcional a demanda. Verificar el resultado con estados cargados, no solo vacíos.

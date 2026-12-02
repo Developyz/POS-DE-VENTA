@@ -238,3 +238,8 @@ Si el alcance es grande, indicar:
 * qué quedó implementado
 * qué queda pendiente
 * siguiente paso recomendado
+
+
+## Claridad de información
+
+Antes de trabajar sobre una pantalla o sus mensajes, leer `.ai/prompts/80-claridad-visual-y-reduccion-texto.md` y aplicar su revisión de densidad, jerarquía y divulgación progresiva. No añadir ayudas permanentes que repitan etiquetas o acciones ya visibles.

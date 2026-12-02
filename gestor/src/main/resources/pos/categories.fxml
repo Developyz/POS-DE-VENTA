@@ -17,7 +17,7 @@
 
 <BorderPane styleClass="app-shell" xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="pos.CategoryController">
+            fx:controller="pos.controller.CategoryController">
     <top>
         <HBox styleClass="top-bar" alignment="CENTER_LEFT" spacing="12" prefHeight="64">
             <Label styleClass="top-brand-icon" text="demo" />
@@ -33,7 +33,7 @@
     </top>
 
     <left>
-        <VBox styleClass="sidebar" prefWidth="242" spacing="8">
+        <VBox styleClass="sidebar" minWidth="200" prefWidth="200" maxWidth="200" spacing="8">
             <VBox styleClass="profile-area" alignment="CENTER" spacing="7">
                 <StackPane styleClass="profile-avatar">
                     <FontIcon iconLiteral="fas-user" iconSize="35" styleClass="profile-avatar-icon" />
@@ -62,7 +62,7 @@
                 <graphic><FontIcon iconLiteral="fas-history" iconSize="15" styleClass="nav-icon" /></graphic>
             </Button>
             <Region VBox.vgrow="ALWAYS" />
-            <Button styleClass="nav-button" text="Configuración" maxWidth="Infinity">
+            <Button styleClass="nav-button" text="Respaldos" maxWidth="Infinity" wrapText="true" onAction="#openBackups">
                 <graphic><FontIcon iconLiteral="fas-cog" iconSize="15" styleClass="nav-icon" /></graphic>
             </Button>
         </VBox>
@@ -78,8 +78,7 @@
             <HBox alignment="CENTER_LEFT" spacing="12">
                 <VBox spacing="4">
                     <Label styleClass="page-title" text="Categorías" />
-                    <Label styleClass="page-subtitle"
-                           text="Organiza los productos con etiquetas visuales y fáciles de identificar." />
+
                 </VBox>
                 <Region HBox.hgrow="ALWAYS" />
                 <Label fx:id="countLabel" styleClass="category-count" />
@@ -90,7 +89,7 @@
                     <HBox alignment="CENTER_LEFT" spacing="10">
                         <Label styleClass="panel-title" text="Todas las categorías" />
                         <Region HBox.hgrow="ALWAYS" />
-                        <TextField fx:id="searchField" promptText="Buscar categoría..."
+                        <TextField fx:id="searchField" accessibleText="Buscar categorías por nombre" promptText="Buscar categoría..."
                                    styleClass="search-field" prefWidth="220" />
                     </HBox>
                     <ListView fx:id="categoryList" styleClass="category-list"
@@ -108,7 +107,7 @@
                     </HBox>
                 </VBox>
 
-                <VBox styleClass="panel-card category-form" spacing="14" prefWidth="340">
+                <VBox styleClass="panel-card, category-form" spacing="14" prefWidth="340">
                     <HBox alignment="CENTER_LEFT" spacing="8">
                         <FontIcon iconLiteral="fas-plus-circle" iconSize="18" styleClass="form-heading-icon" />
                         <Label fx:id="formTitle" styleClass="panel-title" text="Nueva categoría" />
@@ -116,12 +115,12 @@
                     <Separator />
 
                     <VBox spacing="6">
-                        <Label styleClass="field-label" text="Nombre de categoría *" />
+                        <Label styleClass="field-label" text="Nombre de categoría *"  labelFor="${nameField}"/>
                         <TextField fx:id="nameField" promptText="Ej. Postres" />
                     </VBox>
 
                     <VBox spacing="6">
-                        <Label styleClass="field-label" text="Icono" />
+                        <Label styleClass="field-label" text="Icono"  labelFor="${iconComboBox}"/>
                         <ComboBox fx:id="iconComboBox" maxWidth="Infinity"
                                   promptText="Selecciona un icono" />
                     </VBox>

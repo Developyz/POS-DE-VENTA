@@ -232,7 +232,7 @@ public class SaleHistoryRepository {
             Connection connection,
             long refundId) throws SQLException {
         String sql = """
-                SELECT sd.product_name, rd.quantity, rd.grams, rd.refund_amount
+                SELECT sd.product_name, rd.quantity, rd.grams, rd.refund_amount, rd.restock
                 FROM refund_detail rd
                 JOIN sale_detail sd ON sd.id = rd.sale_detail_id
                 WHERE rd.refund_id = ?
@@ -247,7 +247,7 @@ public class SaleHistoryRepository {
                             result.getString("product_name"),
                             nullableInteger(result, "quantity"),
                             nullableInteger(result, "grams"),
-                            result.getLong("refund_amount")));
+                            result.getLong("refund_amount"), result.getInt("restock")==1));
                 }
                 return details;
             }
