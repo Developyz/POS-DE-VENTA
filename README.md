@@ -253,5 +253,12 @@ En Gestionar stock, completa la operación, cantidad y motivo. **Enter** abre el
 
 ### imagenes
 <img width="1365" height="697" alt="image" src="https://github.com/user-attachments/assets/a874ab3e-8e01-4e1a-813d-870618d7ac3f" />
+<img width="1148" height="632" alt="image" src="https://github.com/user-attachments/assets/e6eff64b-ca90-450a-98fd-63861dafc41e" />
+<img width="1365" height="685" alt="image" src="https://github.com/user-attachments/assets/f5e4ae4d-60cf-419b-846a-87b2a3ec269e" />
+<img width="1162" height="625" alt="image" src="https://github.com/user-attachments/assets/d5da55f3-961d-42bd-85f0-b5411664d11d" />
+<img width="1137" height="628" alt="image" src="https://github.com/user-attachments/assets/271ad51e-9d03-4d5a-a533-f24797b5d445" />
+
+
+
 
 
