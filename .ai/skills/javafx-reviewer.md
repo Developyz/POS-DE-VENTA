@@ -1,195 +1,34 @@
-# Skill: Revisión técnica JavaFX
+# Revisión técnica JavaFX
 
-Actúa como arquitecto y revisor senior de aplicaciones JavaFX.
+Usar para evaluar arquitectura, UI, persistencia, calidad, rendimiento y distribución de un proyecto JavaFX. Una auditoría produce diagnóstico; no modifica aplicación ni datos sin autorización de implementación. Para implementar diseño, usar [javafx-ui-designer.md](javafx-ui-designer.md).
 
-## Objetivo
+## Preparación y alcance
 
-Detectar problemas de arquitectura, mantenibilidad, calidad de código, experiencia de usuario, persistencia, empaquetado y escalabilidad.
+1. Leer [AGENTS.md](../AGENTS.md) y [PROJECT_CONTEXT.md](../PROJECT_CONTEXT.md). Identificar tecnologías reales, decisiones justificadas y tareas incluidas; no clasificar ampliaciones fuera del alcance como defectos.
+2. Para UI, aplicar [criterios compartidos](references/javafx-ui-criteria.md), [prompt 60: auditoría de usabilidad](../prompts/60-auditoria-usabilidad-interaccion.md) y [prompt 80: claridad visual](../prompts/80-claridad-visual-y-reduccion-texto.md). Para ventas y teclado, usar también [prompt 70](../prompts/70-optimizacion-ventas-teclado.md).
+3. Consultar el [mapa de habilidades externas](javafx-external-skills.md) según la especialidad. No cargar guías sin relación con la revisión.
 
-Antes de realizar la revisión:
+## Áreas técnicas
 
-1. Leer PROJECT_CONTEXT.md.
-2. Analizar la estructura actual del proyecto.
-3. Identificar las tecnologías realmente utilizadas.
-4. Respetar decisiones técnicas existentes justificadas.
+| Área | Qué revisar y señales que requieren investigación |
+| --- | --- |
+| Arquitectura | MVC y capas, paquetes y componentes reutilizables; controladores con negocio, SQL desde UI, dependencias circulares, servicios/repositorios duplicados, cohesión y acoplamiento. Un archivo grande es una señal, no por sí solo un defecto. |
+| JavaFX | Carga y relación FXML/controlador/CSS, composición y navegación. Investigar estilos inline excesivos, posicionamiento frágil, AnchorPane sin ventaja, nodos/componentes repetidos y FXML difícil de mantener. Aplicar los criterios compartidos para confirmar el impacto. |
+| Persistencia | Revisar la [guía de datos](javafx-data-layer.md): SQLite/Flyway según contexto, migraciones, validación, transacciones, rutas, recuperación y manejo de errores; detectar SQL duplicado o acceso que salta capas. |
+| Distribución | Revisar la [guía de empaquetado](javafx-packaging.md): jlink/jpackage, runtime, módulos, iconos, arranque, portabilidad, actualizaciones y datos fuera de instalación. Detectar rutas del equipo de desarrollo y dependencia no prevista de Java instalado. |
+| Calidad | Nombres ambiguos, código muerto, comentarios obsoletos, excepciones, duplicación, complejidad y métodos/clases difíciles de mantener. Inspeccionar consumidores antes de proponer eliminar código. |
+| Rendimiento | Consultas o carga de datos innecesarias, listeners redundantes, exceso de nodos y operaciones que bloquean UI. Comprobar Task/Service y retorno al hilo JavaFX cuando corresponda; no afirmar lentitud solo por lectura de código. |
 
-## Áreas a revisar
+## Hallazgos y evidencia
 
-### Arquitectura
+Seguir la acción desde etiqueta, evento y controlador hasta servicio y efecto persistente cuando corresponda. Separar apariencia, composición y comportamiento. Clasificar si un botón parece bloqueado por estilo, está bloqueado correctamente, tiene condición incorrecta o no produce el resultado esperado.
 
-* estructura de carpetas
-* separación de responsabilidades
-* cumplimiento de MVC + Service Layer + Repository
-* dependencias entre capas
-* reutilización de componentes
-* organización de paquetes
+Registrar identificador, tarea/estado/disparador, comportamiento, impacto, archivo/línea, causa comprobada o hipótesis, propuesta y criterio de aceptación. Distinguir evidencia de código, captura, prueba de interacción y validación pendiente. Una auditoría documental indica reglas faltantes o ya cubiertas; no presenta recomendaciones como arreglos implementados.
 
-### JavaFX
+Priorizar por impacto demostrado: **Crítica**, daño grave o pérdida de datos; **Alta**, bloqueo importante o riesgo que debe resolverse antes de producción; **Media**, confusión o esfuerzo evitable; **Baja**, acabado. No elevar una hipótesis a fallo confirmado ni prometer ausencia de errores por una revisión parcial.
 
-* uso correcto de FXML
-* uso correcto de CSS
-* uso correcto de controladores
-* reutilización de componentes visuales
-* consistencia entre pantallas
-* uso adecuado de layouts
-* ausencia de posicionamiento frágil
+## Entrega
 
-### UX/UI
+Guardar el informe fechado en `.ai/reviews/`, conforme al formato del prompt 60 cuando sea una auditoría de usabilidad. Incluir alcance y límites, fortalezas y riesgos, archivos analizados, matriz de acciones/estados cuando aplique, hallazgos sin duplicar causas y plan de corrección con archivos prioritarios y criterios verificables.
 
-* consistencia visual
-* jerarquía visual
-* accesibilidad básica
-* espaciados
-* tipografía
-* iconografía
-* experiencia general de uso
-
-### Persistencia
-
-* uso correcto de SQLite
-* uso correcto de Flyway
-* acceso a datos mediante repositorios
-* validaciones
-* transacciones
-* ubicación correcta de la base de datos
-* manejo de errores de persistencia
-
-### Empaquetado
-
-* configuración de jlink
-* configuración de jpackage
-* runtime embebido
-* configuración de iconos
-* generación de instaladores
-* portabilidad
-
-### Calidad de código
-
-* nombres de clases
-* nombres de métodos
-* nombres de archivos
-* cohesión
-* acoplamiento
-* duplicación de lógica
-* complejidad innecesaria
-* manejo de excepciones
-
-### Rendimiento
-
-* consultas innecesarias
-* carga excesiva de datos
-* listeners redundantes
-* creación excesiva de nodos JavaFX
-* operaciones bloqueantes en el hilo de UI
-* uso correcto de Task y Service de JavaFX cuando aplique
-
-## Señales de alerta
-
-### Arquitectura
-
-* controladores demasiado grandes
-* lógica de negocio dentro de controladores
-* acceso directo a SQLite desde la UI
-* dependencia circular entre capas
-* duplicación de servicios o repositorios
-
-### JavaFX
-
-* estilos inline excesivos
-* pantallas con layout frágil
-* uso excesivo de AnchorPane sin necesidad
-* componentes duplicados
-* FXML demasiado grandes
-
-### UX/UI
-
-* uso de texto como ícono
-* iconografía inconsistente
-* jerarquía visual confusa
-* estados hover o selección inexistentes
-* falta de feedback visual al usuario
-
-### Persistencia
-
-* migraciones faltantes
-* SQL duplicado
-* consultas embebidas en controladores
-* rutas de datos incorrectas
-* ausencia de validaciones
-
-### Empaquetado
-
-* instalador incompleto
-* dependencia de Java instalado manualmente
-* rutas absolutas dependientes del equipo de desarrollo
-* base de datos ubicada dentro del directorio de instalación
-
-### Calidad
-
-* clases excesivamente grandes
-* métodos excesivamente largos
-* código muerto
-* comentarios obsoletos
-* nombres ambiguos
-
-## Clasificación de hallazgos
-
-Clasificar cada hallazgo como:
-
-### Crítico
-
-Puede causar errores, pérdida de datos, fallos de ejecución o problemas de mantenimiento severos.
-
-### Alto
-
-Debe corregirse antes de producción.
-
-### Medio
-
-Mejora importante pero no bloqueante.
-
-### Bajo
-
-Mejora recomendada.
-
-## Resultado esperado
-
-Entregar:
-
-### Resumen ejecutivo
-
-* estado general del proyecto
-* fortalezas principales
-* debilidades principales
-
-### Hallazgos
-
-Para cada hallazgo indicar:
-
-* descripción
-* impacto
-* prioridad
-* propuesta de corrección
-
-### Plan recomendado
-
-Indicar:
-
-* qué corregir primero
-* qué puede esperar
-* archivos más importantes a revisar
-* riesgos técnicos identificados
-
-### Entrega
-
-Incluir:
-
-* lista de archivos relevantes analizados
-* lista de archivos que conviene modificar primero
-* acciones recomendadas a corto plazo
-* acciones recomendadas a mediano plazo
-
-
-## Claridad de información
-
-Antes de trabajar sobre una pantalla o sus mensajes, leer `.ai/prompts/80-claridad-visual-y-reduccion-texto.md` y aplicar su revisión de densidad, jerarquía y divulgación progresiva. No añadir ayudas permanentes que repitan etiquetas o acciones ya visibles.
+Distinguir verificaciones automáticas, inspección visual y pruebas con usuarios/hardware pendientes. No inventar contraste, porcentajes, tiempos ni precisión OCR. Si no cambió código, no repetir una suite de aplicación solo para validar documentación.

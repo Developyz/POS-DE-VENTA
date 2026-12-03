@@ -70,7 +70,7 @@ public class ReceiptImportController implements pos.ui.WorkspaceScreen {
         // A successful save closes from the Task callback, before busy is reset.
         return saved || (!busy && (!hasReceiptEdits()
                 || pos.ui.Confirmations.discard(pos.App.window(),
-                    "Las correcciones del ticket todavía no se guardaron. ¿Deseas descartarlas?")));
+                    "Las correcciones del ticket no se guardaron. Si continúas, se perderán.")));
     }
 
     @Override public boolean canLeave() { return mayClose(); }

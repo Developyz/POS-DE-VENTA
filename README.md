@@ -4,8 +4,8 @@ Aplicacion de escritorio JavaFX para gestionar productos, categorias, ventas,
 devoluciones e historial en una tienda. La primera plataforma objetivo es
 Windows y los datos se almacenan localmente.
 
-**Version actual:** 1.0.3; **Titulo visible actual:** `demo - POS`
-**Estado:** MSI 1.0.3 generado; 134 pruebas correctas. Runtime incluido verificado con Excel, SQLite y OCR local.
+**Version actual:** 1.0.4; **Titulo visible actual:** `demo - POS`
+**Estado:** MSI 1.0.4 generado; 135 pruebas correctas. Runtime incluido verificado con Excel, SQLite y OCR local.
 
 ## Funcionalidades
 
@@ -60,7 +60,7 @@ recortado con `jlink` y genera el MSI con `jpackage`. El artefacto se escribe en
 `gestor/target/installer/`.
 
 El MSI incluye su runtime Java; no requiere que el usuario instale Java por
-separado. La distribucion actual se llama `demo-1.0.3.msi`.
+separado. La distribucion actual se llama `demo-1.0.4.msi`.
 
 ## Arquitectura actual
 

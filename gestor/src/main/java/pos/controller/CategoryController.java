@@ -42,7 +42,7 @@ public class CategoryController implements pos.ui.WorkspaceScreen {
     }
     private boolean discardEditor() {
         return !hasPendingWork() || pos.ui.Confirmations.discard(categoryList.getScene().getWindow(),
-                "Hay cambios en la categoría sin guardar. ¿Deseas descartarlos?");
+                "Los cambios de la categoría no se guardaron. Si continúas, se perderán.");
     }
 
     private static final String DEFAULT_COLOR = "#32A9D2";

@@ -9,7 +9,7 @@
     -fx-focus-color: #246b9f;
     -fx-faint-focus-color: rgba(36,107,159,0.18);
     -fx-border-color: -fx-accent #d8e2eb #d8e2eb #d8e2eb;
-    -fx-border-width: 3 1 1 1;
+    -fx-border-width: 1;
     -fx-padding: 0;
 }
 .app-dialog.app-dialog-error { -fx-accent: #b33b35; -fx-focus-color: #b33b35; }
@@ -19,10 +19,10 @@
 .app-dialog.app-dialog-success { -fx-accent: #23764e; -fx-focus-color: #23764e; }
 .app-dialog .label { -fx-text-fill: #344554; -fx-font-size: 13px; }
 .app-dialog > .header-panel {
-    -fx-background-color: #f2f6fa;
+    -fx-background-color: white;
     -fx-border-color: transparent transparent #dce5ec transparent;
     -fx-border-width: 0 0 1 0;
-    -fx-padding: 18 22;
+    -fx-padding: 22 24 12 24;
 }
 .app-dialog > .header-panel .label {
     -fx-font-size: 17px;
@@ -30,13 +30,13 @@
     -fx-text-fill: #203e57;
     -fx-wrap-text: true;
 }
-.app-dialog > .content { -fx-padding: 18 22 20 22; }
+.app-dialog > .content { -fx-padding: 14 24 20 24; }
 .app-dialog > .content.label { -fx-wrap-text: true; -fx-text-fill: #344554; }
 .app-dialog:no-header > .graphic-container { -fx-padding: 20 0 0 22; }
 .app-dialog:header .header-panel .graphic-container { -fx-padding: 0 0 0 14; }
 .app-dialog .field-label { -fx-font-weight: bold; -fx-text-fill: #526170; }
 .app-dialog .body-text { -fx-text-fill: #263746; -fx-font-size: 13px; }
-.app-dialog > .button-bar { -fx-padding: 14 22 20 22; }
+.app-dialog > .button-bar { -fx-padding: 12 24 22 24; }
 .app-dialog > .button-bar > .container { -fx-spacing: 10; }
 .app-dialog .app-dialog-action {
     -fx-font-family: "Segoe UI";
@@ -68,3 +68,11 @@
 .app-dialog .app-dialog-action:disabled { -fx-opacity: 1; -fx-background-color: #e8edf2; -fx-border-color: #cad4de; -fx-text-fill: #718292; -fx-effect: null; }
 /* Explicit destructive decisions; callers supply meaning, never inferred from text. */
 .app-dialog.app-dialog-destructive { -fx-accent: #b33b35; -fx-focus-color: #b33b35; -fx-faint-focus-color: rgba(179,59,53,0.18); }
+
+/* Compact semantic icon for decisions about unsaved work. */
+.app-dialog .app-dialog-notice-badge {
+    -fx-min-width: 44; -fx-pref-width: 44; -fx-max-width: 44;
+    -fx-min-height: 44; -fx-pref-height: 44; -fx-max-height: 44;
+    -fx-background-color: #fff1e5; -fx-background-radius: 22;
+}
+.app-dialog .app-dialog-notice-icon { -fx-icon-color: #946000; }

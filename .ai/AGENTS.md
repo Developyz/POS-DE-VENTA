@@ -259,3 +259,7 @@ Cuando generes código:
 ## Revisión obligatoria antes de cambios visuales
 
 Antes de crear o modificar FXML, CSS, composición visual o mensajes de una pantalla, leer [80-claridad-visual-y-reduccion-texto.md](prompts/80-claridad-visual-y-reduccion-texto.md), además de las reglas de usabilidad aplicables. Esta lectura también se exige para cambios pequeños: evaluar texto acumulado y duplicación en el contexto completo. Mantener las advertencias y datos esenciales; mover la ayuda opcional a demanda. Verificar el resultado con estados cargados, no solo vacíos.
+
+## Consulta de habilidades de diseño JavaFX
+
+Antes de cambios de diseño o avisos, leer `skills/javafx-ui-designer.md` y consultar `skills/javafx-external-skills.md` para elegir las habilidades técnicas pertinentes, si están instaladas. Para auditorías, leer también `skills/javafx-reviewer.md`. Las reglas del contexto y los prompts 60 y 80 siguen vigentes; los ejemplos externos deben adaptarse a ellas.

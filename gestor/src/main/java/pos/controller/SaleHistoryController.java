@@ -65,7 +65,7 @@ public class SaleHistoryController implements pos.ui.WorkspaceScreen {
     private boolean discardRefund() {
         if (!hasPendingWork()) { return true; }
         if (!pos.ui.Confirmations.discard(salesTable.getScene().getWindow(),
-                "La devolución pendiente no se guardó. ¿Deseas descartarla para cambiar de venta o búsqueda?")) { return false; }
+                "Al cambiar de venta o búsqueda perderás la devolución que no guardaste.")) { return false; }
         pendingRefundLines.clear(); refundReasonField.clear(); transferReferenceField.clear();
         renderRefundLine(null);
         return true;
@@ -306,7 +306,7 @@ public class SaleHistoryController implements pos.ui.WorkspaceScreen {
 
         if (hasUnaddedLineChanges()) {
             if (!pos.ui.Confirmations.discard(salesTable.getScene().getWindow(),
-                    "Este producto tiene cambios sin agregar. ¿Deseas descartarlos y continuar con los productos ya agregados?")) { return; }
+                    "Se perderán los cambios sin agregar de este producto. Los productos ya agregados se conservarán.")) { return; }
             renderRefundLine(refundEditorLine);
         }
 
@@ -513,7 +513,7 @@ public class SaleHistoryController implements pos.ui.WorkspaceScreen {
         if (restoringRefundLineSelection) { return; }
         if (line != null && refundEditorLine != null && line.id() == refundEditorLine.id()) { return; }
         if (hasUnaddedLineChanges() && !pos.ui.Confirmations.discard(salesTable.getScene().getWindow(),
-                "Este producto tiene cambios sin agregar. ¿Deseas descartarlos?")) {
+                "Se perderán los cambios sin agregar de este producto.")) {
             var previous = refundEditorLine;
             restoringRefundLineSelection = true;
             javafx.application.Platform.runLater(() -> {

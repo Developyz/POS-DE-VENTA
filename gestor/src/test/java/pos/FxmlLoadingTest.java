@@ -1928,4 +1928,37 @@ class FxmlLoadingTest {
             }finally {owner.hide();}
         });
     }
+    @Test void discardNoticeExplainsTheDecisionAndKeepsEditingByDefault() throws Exception {
+        onFx(() -> {
+            var owner=new javafx.stage.Stage();owner.setScene(new javafx.scene.Scene(new javafx.scene.Group(),900,560));owner.show();
+            try {
+                for(String outcome:List.of("default","escape","discard")) {
+                    var failure=new java.util.concurrent.atomic.AtomicReference<Throwable>();
+                    Platform.runLater(() -> {
+                        var pane=activeConfirmation(); var window=pane.getScene().getWindow();
+                        try {
+                            assertEquals("¿Descartar los cambios?",pane.getHeaderText());
+                            assertNotNull(pane.getGraphic().lookup(".app-dialog-notice-icon"));
+                            var cancelType=pane.getButtonTypes().stream().filter(t->t.getButtonData()==javafx.scene.control.ButtonBar.ButtonData.CANCEL_CLOSE).findFirst().orElseThrow();
+                            var acceptType=pane.getButtonTypes().stream().filter(t->t.getButtonData()==javafx.scene.control.ButtonBar.ButtonData.OK_DONE).findFirst().orElseThrow();
+                            var cancel=(javafx.scene.control.Button)pane.lookupButton(cancelType);
+                            var accept=(javafx.scene.control.Button)pane.lookupButton(acceptType);
+                            assertEquals("Seguir editando",cancel.getText());assertTrue(cancel.isDefaultButton());assertTrue(cancel.isCancelButton());assertFalse(accept.isDefaultButton());
+                            pane.applyCss();pane.layout();assertTrue(pane.getHeight()<350);assertTrue(pane.getWidth()<=900);
+                            saveSnapshot(pane,"discard-notice-"+outcome);
+                            if(outcome.equals("discard"))accept.fire();
+                            else if(outcome.equals("escape"))pane.fireEvent(new javafx.scene.input.KeyEvent(javafx.scene.input.KeyEvent.KEY_PRESSED,"","",javafx.scene.input.KeyCode.ESCAPE,false,false,false,false));
+                            else {pressEnter(cancel);releaseEnter(cancel);}
+                            assertFalse(window.isShowing(),"The selected action must close the notice: "+outcome);
+                        }catch(Throwable error){failure.set(error);}
+                        finally {if(window.isShowing())pane.getButtonTypes().stream().filter(t->t.getButtonData()==javafx.scene.control.ButtonBar.ButtonData.CANCEL_CLOSE).findFirst().ifPresent(t->((javafx.scene.control.Button)pane.lookupButton(t)).fire());}
+                    });
+                    boolean discarded=pos.ui.Confirmations.discard(owner,"El movimiento de stock no se guardó. Si continúas, perderás los cambios.");
+                    assertNull(failure.get(),()->String.valueOf(failure.get()));assertEquals(outcome.equals("discard"),discarded);
+                }
+                return null;
+            }finally {owner.hide();}
+        });
+    }
+
 }

@@ -11,7 +11,7 @@ antes de implementar el flujo correspondiente.
 - Título visible actual: `demo - POS`
 - Nombre comercial definitivo: pendiente
 - Proveedor: com.develo
-- Versión objetivo: 1.0.3
+- Versión objetivo: 1.0.4
 - Idioma: español
 - Plataforma inicial: Windows, en una sola computadora
 - Moneda: guaraní paraguayo (PYG)
@@ -130,8 +130,8 @@ de códigos de barras y la facturación quedan para una etapa posterior.
 
 ## Estado actual de implementación
 
-- Versión actual: 1.0.3. El MSI se generó y su runtime fue
-  verificado con Excel, SQLite, formato es-PY y OCR local. 134 pruebas correctas.
+- Versión actual: 1.0.4. El MSI se generó y su runtime fue
+  verificado con Excel, SQLite, formato es-PY y OCR local. 135 pruebas correctas.
 - Las vistas están en `gestor/src/main/resources/pos/`; la aplicación carga
   `primary.fxml` al iniciar.
 - Los controladores de pantalla están en `pos.controller`; `App` y `Launcher`

@@ -91,7 +91,7 @@ public class StockController implements WorkspaceScreen {
     }
     @Override public boolean isBusy() {return confirming || saving;}
     @Override public boolean hasPendingWork() {return !saved && (!amountField.getText().isBlank() || !reasonField.getText().isBlank());}
-    @Override public boolean canLeave() {return !hasPendingWork() || Confirmations.discard(App.window(),"Este movimiento de stock no se guardó. ¿Deseas descartarlo?");}
+    @Override public boolean canLeave() {return !hasPendingWork() || Confirmations.discard(App.window(),"El movimiento de stock no se guardó. Si continúas, perderás los cambios.");}
     @Override public void onShown() {amountField.requestFocus();}
     @FXML private void cancel() {
         try {App.setRoot("products");}catch(java.io.IOException exception) {feedbackLabel.setText("No se pudo volver al catálogo.");}

@@ -82,7 +82,7 @@ public class ProductFormController implements pos.ui.WorkspaceScreen {
     }
     private String value() { return Objects.toString(nameField.getText(), "") + "|" + priceField.getText() + "|" + categoryComboBox.getValue() + "|" + saleUnitComboBox.getValue() + "|" + stockField.getText(); }
     public boolean hasPendingWork() { return baseline != null && !baseline.equals(value()); }
-    private boolean mayClose() { return savedId > 0 || !hasPendingWork() || Confirmations.discard(App.window(), "Los cambios de este producto no se guardaron. ¿Deseas descartarlos?"); }
+    private boolean mayClose() { return savedId > 0 || !hasPendingWork() || Confirmations.discard(App.window(), "Los cambios del producto no se guardaron. Si continúas, se perderán."); }
     public long getSavedId() { return savedId; }
     @Override public boolean canLeave() { return mayClose(); }
     @Override public void onShown() { nameField.requestFocus(); }
