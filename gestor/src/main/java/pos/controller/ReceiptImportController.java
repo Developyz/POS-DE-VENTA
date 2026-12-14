@@ -14,7 +14,6 @@ import javafx.scene.image.*;
 import javafx.stage.*;
 import javafx.util.StringConverter;
 import pos.model.*;
-import pos.repository.CategoryRepository;
 import pos.service.*;
 
 public class ReceiptImportController implements pos.ui.WorkspaceScreen {

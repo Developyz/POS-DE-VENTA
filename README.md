@@ -16,6 +16,8 @@ Windows y los datos se almacenan localmente.
 - Busqueda de productos en segundo plano mientras se prepara una venta.
 - Historial de ventas, devoluciones parciales y vista previa del ticket.
 - Persistencia local SQLite con migraciones Flyway.
+- PIN de encargado opcional para reembolsos, cambios de precio, stock y restauración.
+- Respaldo automático diario y registro de errores en archivo.
 
 El alcance funcional y las decisiones pendientes estan en
 [.ai/PROJECT_CONTEXT.md](.ai/PROJECT_CONTEXT.md). El historial de trabajo y
@@ -96,6 +98,13 @@ En Windows, la base de datos se guarda en:
 ```text
 %APPDATA%\demo\pos_tienda.db
 ```
+
+En la misma carpeta:
+
+- `logs\pos-0.log` a `pos-4.log`: registro de errores con rotación (1 MB por archivo).
+- `backups\automaticos\pos-auto-AAAA-MM-DD.db`: copia automática al abrir el POS,
+  una por día; se conservan las últimas 14. Están en el mismo disco, así que
+  conviene copiar alguna a un pendrive o a la nube de vez en cuando.
 
 No se deben versionar bases de datos reales, archivos de usuario, instaladores
 ni contenido de `target/`. El `.gitignore` del proyecto excluye esos artefactos.
@@ -242,6 +251,9 @@ Diseño y revisión con cuatro especialistas: [.ai/reviews/2026-11-28-cuatro-esp
 
 ### Respaldos locales
 En **Respaldos**, usa **Guardar respaldo…** para copiar los datos ya guardados a un archivo `.db` nuevo. Para recuperar una copia, elige **Elegir respaldo…**, revisa el resumen y confirma **Restaurar y cerrar**. Vuelve a abrir el POS para aplicarla. Reemplaza los datos completos; antes se conserva una copia anterior en `%APPDATA%\demo\backups`. Los formularios en memoria no forman parte del respaldo; la restauración se bloquea si hay trabajo pendiente.
+
+### PIN de encargado
+En **Respaldos > PIN de encargado** se configura un PIN de 4 a 8 números. Mientras exista, el POS lo pide antes de registrar un reembolso, cambiar el precio de un producto, guardar un movimiento de stock o restaurar un respaldo. Tras 5 intentos fallidos espera 30 segundos. Se guarda cifrado (PBKDF2) en la base; para cambiarlo o quitarlo hace falta el PIN actual. Si se olvida, cierra el POS y, con una herramienta SQLite, ejecuta `UPDATE app_config SET manager_pin_hash=NULL, manager_pin_salt=NULL;` sobre `%APPDATA%\demo\pos_tienda.db`.
 
 
 ### Acciones sobre un producto

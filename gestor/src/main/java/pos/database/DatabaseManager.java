@@ -12,6 +12,7 @@ import org.flywaydb.core.Flyway;
 public final class DatabaseManager {
     private static final String DATABASE_NAME = "pos_tienda.db";
     private static final String APP_DIRECTORY_NAME = "demo";
+    static final int BUSY_TIMEOUT_MILLIS = 5000;
     private static String jdbcUrl;
     private static java.nio.channels.FileChannel processLockChannel;
     private static java.nio.channels.FileLock processLock;
@@ -48,11 +49,18 @@ public final class DatabaseManager {
         if (jdbcUrl == null) {
             initialize();
         }
-        Connection connection = DriverManager.getConnection(jdbcUrl);
-        try (java.sql.Statement statement = connection.createStatement()) {
-            statement.execute("PRAGMA foreign_keys = ON");
-        }
-        return connection;
+        return DriverManager.getConnection(jdbcUrl, connectionProperties());
+    }
+
+    /**
+     * Every connection enforces foreign keys and waits for short locks instead of
+     * failing immediately when a background read overlaps a write.
+     */
+    static java.util.Properties connectionProperties() {
+        var config = new org.sqlite.SQLiteConfig();
+        config.enforceForeignKeys(true);
+        config.setBusyTimeout(BUSY_TIMEOUT_MILLIS);
+        return config.toProperties();
     }
 
     public static Path databasePath() {
@@ -68,6 +76,11 @@ public final class DatabaseManager {
         }
 
         return dataDirectory.resolve(DATABASE_NAME);
+    }
+
+    /** Folder that holds the database, logs and automatic backups. */
+    public static Path dataDirectory() {
+        return databasePath().getParent();
     }
 
     public static String getJdbcUrl() {

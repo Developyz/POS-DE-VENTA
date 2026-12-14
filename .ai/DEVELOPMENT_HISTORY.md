@@ -401,3 +401,6 @@ Aplicados criterios JavaFX consolidados: encabezado breve, icono semántico, con
 
 ## 2026-12-02 - Publicación 1.0.4
 Avisos mejorados y guías consolidadas. Validación final: 135 pruebas correctas, ninguna omitida, incluida jornada simulada y foto del proveedor. Un timeout inicial de jornada no se reprodujo en ejecución aislada ni en repetición completa. MSI 1.0.4 extraído/verificado, Java incluido comprobado; versión y UpgradeCode correctos. Informe .ai/reviews/2026-12-02-release-1.0.4.md.
+
+## 2026-12-14 - Mejoras del análisis técnico
+Aplicadas las mejoras de prioridad alta y media del análisis: busy_timeout de 5 s y claves foráneas por configuración de conexión (se mantiene el journal por defecto porque la restauración lo asume), formato único de fechas, registro de errores rotativo en %APPDATA%\demo\logs, respaldo automático diario con retención de 14 copias, PIN de encargado opcional para reembolsos, precios, stock y restauración (tarjeta en Respaldos), fábrica Services para que los controladores no creen repositorios, migración V5 (PIN e índice duplicado), retiro de TransactionService y CI en GitHub Actions. Nuevas pruebas de PIN, conexión, migración y respaldo automático. Pendientes: dividir NewSaleController y SaleHistoryController, formateador automático, caja diaria y anulación de ventas, actualización de JavaFX.

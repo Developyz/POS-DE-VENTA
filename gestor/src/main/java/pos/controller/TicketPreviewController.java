@@ -14,6 +14,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
+import pos.service.Services;
 import pos.App;
 import pos.model.AppConfig;
 import pos.model.PaymentMethod;
@@ -22,10 +23,7 @@ import pos.model.SaleLineHistory;
 import pos.model.SalePaymentHistory;
 import pos.model.SaleUnit;
 import pos.model.TicketData;
-import pos.repository.AppConfigRepository;
-import pos.repository.PrintAttemptRepository;
 import pos.repository.RepositoryException;
-import pos.repository.SaleHistoryRepository;
 import pos.service.AppConfigService;
 import pos.service.PrintService;
 import pos.service.SaleHistoryService;
@@ -38,11 +36,9 @@ public class TicketPreviewController {
     private static final DateTimeFormatter DATE_FORMAT =
             DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
-    private final TicketService ticketService = new TicketService(
-            new AppConfigService(new AppConfigRepository()),
-            new SaleHistoryService(new SaleHistoryRepository()));
+    private final TicketService ticketService = Services.tickets();
     private final PrintService printService =
-            new PrintService(new PrintAttemptRepository());
+            Services.printing();
 
     private TicketData ticketData;
     @FXML private Button returnButton;

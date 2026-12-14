@@ -1,5 +1,19 @@
 # Historial de cambios
 
+## Sin publicar
+
+- PIN de encargado opcional (PBKDF2, bloqueo temporal tras 5 intentos) para
+  reembolsos, cambios de precio, movimientos de stock y restauración.
+- Respaldo automático diario en `%APPDATA%\demo\backups\automaticos`,
+  conservando las últimas 14 copias.
+- Registro de errores con rotación en `%APPDATA%\demo\logs`.
+- Las conexiones SQLite esperan hasta 5 s ante bloqueos en lugar de fallar.
+- Formato único para las fechas guardadas (`Timestamps`).
+- Los controladores obtienen servicios desde `Services`, sin crear repositorios.
+- Migración V5: columnas del PIN y eliminación del índice duplicado de
+  `ticket_number`. Se retiró `TransactionService`, que no se usaba.
+- Integración continua en GitHub Actions (Windows, Java 25, `mvn verify`).
+
 ## 1.0.2 - 2026-11-25
 
 - Se corrigieron los literales de iconos incompatibles con Ikonli 12.4.0 que

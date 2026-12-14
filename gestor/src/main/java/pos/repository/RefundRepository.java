@@ -7,8 +7,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -190,7 +188,7 @@ public class RefundRepository {
                 connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             statement.setLong(1, refund.saleId());
             statement.setString(2,
-                    LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
+                    pos.database.Timestamps.now());
             statement.setString(3, refund.reason().trim());
             statement.setLong(4, total);
             statement.executeUpdate();

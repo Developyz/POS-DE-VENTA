@@ -35,7 +35,9 @@ public class App extends Application {
     private record View(Parent root, Object controller) { }
 
     @Override public void start(Stage stage) throws IOException {
+        pos.util.AppLog.install(DatabaseManager.dataDirectory());
         DatabaseManager.initialize();
+        startDailyBackup();
         views.clear();
         productTask = null; catalogContent = null; productWorkspace = null;
         View initial = loadView("primary");
@@ -64,6 +66,20 @@ public class App extends Application {
             var notice=new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.INFORMATION,recovery,javafx.scene.control.ButtonType.OK);
             notice.initOwner(stage);notice.setHeaderText("Restauración de datos");pos.ui.AppDialogs.style(notice);notice.showAndWait();
         }
+    }
+
+    /** Takes the day's automatic copy without delaying the first screen. */
+    private static void startDailyBackup() {
+        var worker = new Thread(() -> {
+            try {
+                new pos.service.BackupService().createDailyAutomatic(java.time.LocalDate.now())
+                        .ifPresent(info -> pos.util.AppLog.info("Respaldo automático guardado: " + info.file()));
+            } catch (RuntimeException exception) {
+                pos.util.AppLog.error("No se pudo guardar el respaldo automático diario", exception);
+            }
+        }, "pos-daily-backup");
+        worker.setDaemon(true);
+        worker.start();
     }
 
     public static void setRoot(String name) throws IOException {

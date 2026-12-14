@@ -26,6 +26,7 @@ public final class BackgroundOperation {
             catch (CancellationException ignored) { }
             catch (ExecutionException exception) { error = exception.getCause(); }
             catch (InterruptedException exception) { Thread.currentThread().interrupt(); error = exception; }
+            if (error != null) { pos.util.AppLog.error("Falló una operación en segundo plano", error); }
             var outcome = new Outcome<>(value, error, task.isCancelled());
             Platform.runLater(() -> {
                 if (active != task) { return; }

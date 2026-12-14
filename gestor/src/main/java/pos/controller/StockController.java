@@ -12,8 +12,8 @@ import pos.service.*;
 import pos.ui.*;
 
 public class StockController implements WorkspaceScreen {
-    private final StockService service=new StockService(new StockRepository());
-    private final ProductService products=new ProductService(new ProductRepository(),new CategoryRepository());
+    private final StockService service=Services.stock();
+    private final ProductService products=Services.products();
     private Product product;
     private boolean saved,confirming,saving,enterHeld;
     private record ReviewedMovement(Product product,StockOperation operation,long amount,String reason,long projected) { }
@@ -156,6 +156,7 @@ public class StockController implements WorkspaceScreen {
                 return;
             }
             if(!draft.equals(reviewMovement())) {feedbackLabel.setText("Los datos cambiaron. Revisa el movimiento antes de guardar.");updateSaveAvailability();return;}
+            if(!pos.ui.ManagerAuthorization.authorize(App.window(),"Autoriza el movimiento de stock")) {updatePreview();return;}
             saving=true;saveButton.setDisable(true);
             try {
                 service.adjust(draft.product(),draft.operation(),draft.amount(),draft.reason());

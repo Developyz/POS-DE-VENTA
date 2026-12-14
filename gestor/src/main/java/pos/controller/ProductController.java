@@ -16,8 +16,8 @@ import pos.service.*;
 import pos.ui.*;
 
 public class ProductController implements WorkspaceScreen {
-    private final ProductService products = new ProductService(new ProductRepository(), new CategoryRepository());
-    private final CategoryService categoriesService = new CategoryService(new CategoryRepository());
+    private final ProductService products = Services.products();
+    private final CategoryService categoriesService = Services.categories();
     private FilteredList<Product> filteredProducts;
     private List<Category> categories = List.of();
     @FXML private TableView<Product> productTable;

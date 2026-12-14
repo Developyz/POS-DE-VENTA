@@ -13,6 +13,8 @@ public final class BackupRepository {
     private final Path live;
     public BackupRepository(Path live) {this.live=live.toAbsolutePath().normalize();}
     public Path pendingPath() {return live.resolveSibling("pending-restore.db");}
+    /** Daily copies made by the system itself, next to the safety copies taken before a restore. */
+    public Path automaticFolder() {return live.resolveSibling("backups").resolve("automaticos");}
     private static Connection connect(Path file,boolean readOnly) throws SQLException {
         var config=new SQLiteConfig();config.setReadOnly(readOnly);config.setBusyTimeout(5000);
         return DriverManager.getConnection("jdbc:sqlite:"+file,config.toProperties());

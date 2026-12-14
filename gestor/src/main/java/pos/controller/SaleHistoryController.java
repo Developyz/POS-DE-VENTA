@@ -22,6 +22,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextFormatter;
+import pos.service.Services;
 import pos.App;
 import pos.model.PaymentMethod;
 import pos.model.Refund;
@@ -32,9 +33,7 @@ import pos.model.SaleLineHistory;
 import pos.model.SalePaymentHistory;
 import pos.model.SaleSummary;
 import pos.model.SaleUnit;
-import pos.repository.RefundRepository;
 import pos.repository.RepositoryException;
-import pos.repository.SaleHistoryRepository;
 import pos.service.RefundService;
 import pos.service.SaleHistoryService;
 import pos.service.ValidationException;
@@ -81,9 +80,9 @@ public class SaleHistoryController implements pos.ui.WorkspaceScreen {
             DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     private final SaleHistoryService saleHistoryService =
-            new SaleHistoryService(new SaleHistoryRepository());
+            Services.saleHistory();
     private final RefundService refundService =
-            new RefundService(new RefundRepository());
+            Services.refunds();
     private final ObservableList<PendingRefundLine> pendingRefundLines =
             FXCollections.observableArrayList();
 
@@ -326,6 +325,10 @@ public class SaleHistoryController implements pos.ui.WorkspaceScreen {
         ((Button)confirmation.getDialogPane().lookupButton(ButtonType.OK)).setText("Registrar reembolso");
         pos.ui.AppDialogs.style(confirmation);
         if (confirmation.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
+            return;
+        }
+        if (!pos.ui.ManagerAuthorization.authorize(salesTable.getScene().getWindow(),
+                "Autoriza el reembolso de " + formatMoney(amount))) {
             return;
         }
 
