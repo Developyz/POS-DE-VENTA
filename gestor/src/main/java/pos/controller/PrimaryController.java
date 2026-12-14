@@ -2,8 +2,8 @@ package pos.controller;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
+import pos.service.Services;
 import pos.App;
-import pos.repository.CategoryRepository;
 import pos.service.CategoryService;
 
 import java.io.IOException;
@@ -36,7 +36,7 @@ public class PrimaryController implements pos.ui.WorkspaceScreen {
 
     @FXML
     public void initialize() {
-        CategoryService categoryService = new CategoryService(new CategoryRepository());
+        CategoryService categoryService = Services.categories();
         try {
             int categoryCount = categoryService.findActiveCategories().size();
             categoryStatus.setText(categoryCount + " categorías");

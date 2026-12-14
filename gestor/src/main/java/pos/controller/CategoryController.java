@@ -21,10 +21,10 @@ import javafx.scene.layout.VBox;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import org.kordamp.ikonli.javafx.FontIcon;
+import pos.service.Services;
 import pos.App;
 import pos.model.Category;
 import pos.model.CategoryIcon;
-import pos.repository.CategoryRepository;
 import pos.repository.RepositoryException;
 import pos.service.CategoryService;
 import pos.service.ValidationException;
@@ -48,7 +48,7 @@ public class CategoryController implements pos.ui.WorkspaceScreen {
     private static final String DEFAULT_COLOR = "#32A9D2";
 
     private final CategoryService categoryService =
-            new CategoryService(new CategoryRepository());
+            Services.categories();
     private FilteredList<Category> filteredCategories;
 
     @FXML

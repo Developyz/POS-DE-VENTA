@@ -1,7 +1,6 @@
 package pos.repository;
 
 import java.sql.*;
-import java.time.LocalDateTime;
 import java.util.*;
 import pos.database.DatabaseManager;
 import pos.model.*;
@@ -28,7 +27,7 @@ public class StockRepository {
             if(statement.executeUpdate()!=1) throw new SQLException("Cambió el producto. Vuelve a revisar el stock.");
         }
         try(var statement=connection.prepareStatement("INSERT INTO stock_movement(product_id,occurred_at,sale_unit,movement_type,delta,balance,reason,sale_id,refund_id) VALUES(?,?,?,?,?,?,?,?,?)")) {
-            statement.setLong(1,productId); statement.setString(2,LocalDateTime.now().toString()); statement.setString(3,unit.name());
+            statement.setLong(1,productId); statement.setString(2,pos.database.Timestamps.now()); statement.setString(3,unit.name());
             statement.setString(4,type); statement.setLong(5,delta); statement.setLong(6,balance); statement.setString(7,reason);
             statement.setObject(8,saleId);statement.setObject(9,refundId);statement.executeUpdate();
         }

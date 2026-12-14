@@ -3,8 +3,6 @@ package pos.repository;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 
 import pos.database.DatabaseManager;
 
@@ -26,7 +24,7 @@ public class PrintAttemptRepository {
                 PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setLong(1, saleId);
             statement.setString(2,
-                    LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
+                    pos.database.Timestamps.now());
             statement.setString(3, printerName);
             statement.setInt(4, paperWidthMm);
             statement.setString(5, success ? "SUCCESS" : "FAILED");

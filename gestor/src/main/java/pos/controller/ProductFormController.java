@@ -13,8 +13,8 @@ import pos.service.*;
 import pos.ui.Confirmations;
 
 public class ProductFormController implements pos.ui.WorkspaceScreen {
-    private final ProductService products = new ProductService(new ProductRepository(), new CategoryRepository());
-    private final CategoryService categories = new CategoryService(new CategoryRepository());
+    private final ProductService products = Services.products();
+    private final CategoryService categories = Services.categories();
     private Product original;
     private String baseline;
     private long savedId;
@@ -90,6 +90,10 @@ public class ProductFormController implements pos.ui.WorkspaceScreen {
         try { App.setRoot("products"); }
         catch (java.io.IOException exception) { feedbackLabel.setText("No se pudo volver al catálogo."); }
     }
+    private static boolean priceChanged(Product before, SaleUnit unit, BigDecimal price) {
+        BigDecimal previous = before.saleUnit() == SaleUnit.UNIT ? before.unitPrice() : before.pricePerKg();
+        return before.saleUnit() != unit || previous == null || previous.compareTo(price) != 0;
+    }
     @FXML private void save() {
         if (savedId > 0) { return; }
         try {
@@ -103,6 +107,8 @@ public class ProductFormController implements pos.ui.WorkspaceScreen {
             var product = new Product(original == null ? 0 : original.id(), categoryComboBox.getValue().id(), nameField.getText(), unit,
                     unit == SaleUnit.UNIT ? price : null, unit == SaleUnit.WEIGHT ? price : null, original == null || original.active(), original == null ? StockService.initialAmount(stockField.getText()) : original.stockAmount());
             validationControl=null;
+            if (original != null && priceChanged(original, unit, price)
+                    && !pos.ui.ManagerAuthorization.authorize(App.window(), "Autoriza el cambio de precio")) { return; }
             if (original == null) { savedId = products.createProduct(product).id(); }
             else { products.updateProduct(product); savedId = product.id(); }
             saveButton.setDisable(true);

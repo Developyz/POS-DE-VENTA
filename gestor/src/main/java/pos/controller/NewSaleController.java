@@ -27,6 +27,7 @@ import javafx.scene.control.TextField;
 import javafx.scene.control.TextFormatter;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
+import pos.service.Services;
 import pos.App;
 import pos.model.Category;
 import pos.model.PaymentMethod;
@@ -34,10 +35,7 @@ import pos.model.Product;
 import pos.model.SaleDetail;
 import pos.model.SalePayment;
 import pos.model.SaleUnit;
-import pos.repository.CategoryRepository;
-import pos.repository.ProductRepository;
 import pos.repository.RepositoryException;
-import pos.repository.SaleRepository;
 import pos.service.CategoryService;
 import pos.service.ProductService;
 import pos.service.SaleService;
@@ -50,15 +48,15 @@ public class NewSaleController implements pos.ui.WorkspaceScreen {
     private final ProductService productService;
 
     public NewSaleController() {
-        this(new ProductService(new ProductRepository(),new CategoryRepository()));
+        this(Services.products());
     }
 
     public NewSaleController(ProductService productService) {
         this.productService=java.util.Objects.requireNonNull(productService);
     }
     private final CategoryService categoryService =
-            new CategoryService(new CategoryRepository());
-    private final SaleService saleService = new SaleService(new SaleRepository());
+            Services.categories();
+    private final SaleService saleService = Services.sales();
     private final ObservableList<CartLine> cartLines =
             FXCollections.observableArrayList();
     private final PauseTransition productSearchDelay =

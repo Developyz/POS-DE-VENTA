@@ -4,8 +4,6 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 
 import pos.database.DatabaseManager;
 import pos.model.AppConfig;
@@ -65,10 +63,41 @@ public class AppConfigRepository {
             statement.setInt(6, config.paperWidthMm());
             statement.setString(7, config.theme());
             statement.setString(8,
-                    LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
+                    pos.database.Timestamps.now());
             statement.executeUpdate();
         } catch (SQLException exception) {
             throw new RepositoryException("No se pudo guardar la configuración", exception);
+        }
+    }
+
+    /** Stored manager PIN as {hash, salt}; both null when no PIN is configured. */
+    public String[] findManagerPin() {
+        String sql = "SELECT manager_pin_hash, manager_pin_salt FROM app_config WHERE id = 1";
+        try (Connection connection = DatabaseManager.getConnection();
+                PreparedStatement statement = connection.prepareStatement(sql);
+                ResultSet result = statement.executeQuery()) {
+            if (!result.next()) {
+                throw new RepositoryException("La configuración de la tienda no existe");
+            }
+            return new String[] {result.getString(1), result.getString(2)};
+        } catch (SQLException exception) {
+            throw new RepositoryException("No se pudo leer el PIN de encargado", exception);
+        }
+    }
+
+    /** Saves the manager PIN; pass nulls to remove it. */
+    public void saveManagerPin(String hash, String salt) {
+        String sql = "UPDATE app_config SET manager_pin_hash = ?, manager_pin_salt = ?, updated_at = ? WHERE id = 1";
+        try (Connection connection = DatabaseManager.getConnection();
+                PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, hash);
+            statement.setString(2, salt);
+            statement.setString(3, pos.database.Timestamps.now());
+            if (statement.executeUpdate() != 1) {
+                throw new RepositoryException("La configuración de la tienda no existe");
+            }
+        } catch (SQLException exception) {
+            throw new RepositoryException("No se pudo guardar el PIN de encargado", exception);
         }
     }
 }

@@ -2,8 +2,8 @@ package pos.controller;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
+import pos.service.Services;
 import pos.database.DatabaseManager;
-import pos.repository.CategoryRepository;
 import pos.service.CategoryService;
 
 public class AppController {
@@ -15,7 +15,7 @@ public class AppController {
 
     @FXML
     public void initialize() {
-        CategoryService categoryService = new CategoryService(new CategoryRepository());
+        CategoryService categoryService = Services.categories();
         int categoryCount = categoryService.findActiveCategories().size();
         databaseStatus.setText(DatabaseManager.databasePath().toString());
         categoryStatus.setText(categoryCount + " categorías disponibles");
